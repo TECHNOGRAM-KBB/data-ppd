@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * BACKEND SISTEM DASHBOARD DATA SEKOLAH (MURID, GURU & AKP)
+ * BACKEND SISTEM DASHBOARD DATA SEKOLAH (MURID, GURU & AKP) - TECHNOGRAM
  * Sokongan: Muat Naik Batch Excel, Carian Kod Sekolah, Keselamatan PIN 101010
  * ============================================================================
  */
@@ -26,7 +26,7 @@ const CONFIG = {
  * Jalankan fungsi ini SEKALI sahaja di editor Apps Script untuk membina 3 tab automatik.
  */
 function setupSistem() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById('1LFNZRdsXtW21Jmqk2ia_Hqi38_o1MSDdPi3Z8eimwYs');
   const names = [CONFIG.SHEETS.MURID, CONFIG.SHEETS.GURU, CONFIG.SHEETS.AKP];
 
   names.forEach(function (name) {
@@ -121,7 +121,7 @@ function getTargetSheet_(category) {
     return extSs.getSheets()[0];
   }
 
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById('1LFNZRdsXtW21Jmqk2ia_Hqi38_o1MSDdPi3Z8eimwYs');
   const sheetName = CONFIG.SHEETS[category];
   let sheet = ss.getSheetByName(sheetName);
   if (!sheet) {
