@@ -1094,7 +1094,7 @@
     <!-- ================= PAPARAN 1: DASHBOARD PERBANDINGAN SEKOLAH ================= -->
     <section id="view-dashboard" class="view-panel active">
       <div class="overall-kpi">
-        <div class="card-3d kpi-card"><div class="kpi-label">🏫 Sekolah</div><div class="kpi-value" id="ovSekolah">0</div><div class="kpi-meta">Semua sekolah dalam data</div></div>
+        <div class="card-3d kpi-card" id="kadSekolah" role="button" tabindex="0" title="Tekan untuk pilih sekolah yang mahu dilihat" style="cursor:pointer;"><div class="kpi-label">🏫 Sekolah</div><div class="kpi-value" id="ovSekolah">0</div><div class="kpi-meta" id="ovSekolahMeta">Semua sekolah dalam data</div><button type="button" id="btnPilihSekolah" class="btn-3d btn-primary btn-sm" style="margin-top:8px;width:100%;">☑ Pilih Sekolah</button></div>
         <div class="card-3d kpi-card kpi-murid"><div class="kpi-label">👨‍🎓 Murid</div><div class="kpi-value" id="ovMurid">0</div><div class="kpi-meta">Jumlah rekod murid</div></div>
         <div class="card-3d kpi-card kpi-guru"><div class="kpi-label">👩‍🏫 Guru</div><div class="kpi-value" id="ovGuru">0</div><div class="kpi-meta">Jumlah rekod guru</div></div>
         <div class="card-3d kpi-card kpi-akp"><div class="kpi-label">🧑‍💼 AKP (Integrasi)</div><div class="kpi-value" id="ovAkp">…</div><div class="kpi-meta">Pembantu Pengurusan Murid (Integrasi) sahaja</div></div>
@@ -1339,6 +1339,29 @@
     </div>
   </div>
 
+  <!-- ================= MODAL PILIH SEKOLAH (simpan dalam device) ================= -->
+  <div id="sekolahModal" class="modal-backdrop">
+    <div class="card-3d modal-box" style="max-width:640px;width:94vw;">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size:1.1rem; font-weight:800;">☑ Pilih Sekolah</h3>
+          <p style="font-size:0.82rem; color:var(--text-sub);">Tick sekolah yang mahu dilihat sahaja. Pilihan disimpan dalam device ini — buka semula app, pilihan kekal. Tick semua = semua sekolah, termasuk sekolah baharu masa depan.</p>
+        </div>
+        <button id="btnTutupSekolahModal" class="btn-3d btn-white btn-sm">✕ Tutup</button>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <input id="sekolahCariInput" type="text" class="input-3d" placeholder="Cari kod atau nama sekolah..." style="flex:1; min-width:180px; padding:11px 12px;" />
+        <button id="btnSekolahSemua" class="btn-3d btn-white btn-sm">Pilih Semua</button>
+        <button id="btnSekolahKosong" class="btn-3d btn-white btn-sm">Kosongkan</button>
+      </div>
+      <div id="sekolahKiraan" style="font-weight:800;color:#0d2a5c;margin:10px 0 6px;"></div>
+      <div id="sekolahSenarai" style="max-height:52vh;overflow-y:auto;border:1px solid var(--border-light);border-radius:12px;padding:6px;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:12px;">
+        <button id="btnSimpanSekolah" class="btn-3d btn-primary" style="padding:13px 22px;">✓ Simpan Pilihan</button>
+      </div>
+    </div>
+  </div>
+
   <!-- NOTIFIKASI TOAST -->
   <div id="toast"></div>
 
@@ -1428,6 +1451,137 @@
 
     // Tindakan baca sahaja boleh dicuba semula secara automatik (muat naik TIDAK, elak data berganda)
     const RETRYABLE_ACTIONS = ['getMetadata', 'getSchoolData', 'verifyPin'];
+
+    /* ===== PILIH SEKOLAH — simpan dalam device (localStorage) ===== */
+    const SEKOLAH_PILIHAN_KEY = 'ds_sekolah_pilihan_v1';
+    function loadPilihanSekolah() {
+      try {
+        const v = JSON.parse(localStorage.getItem(SEKOLAH_PILIHAN_KEY) || 'null');
+        if (v && v.semua) return { semua: true, kod: [] };
+        if (v && Array.isArray(v.kod) && v.kod.length) return { semua: false, kod: v.kod.map(k => String(k).toUpperCase()) };
+      } catch (e) {}
+      return { semua: true, kod: [] };
+    }
+    function isSemuaSekolahDipilih() { return loadPilihanSekolah().semua; }
+    function selectedSchoolCodes() {
+      const pilihan = loadPilihanSekolah();
+      const semuaKod = (state.metadata.schools || []).map(x => x.kod);
+      if (pilihan.semua) return semuaKod;
+      const set = new Set(pilihan.kod);
+      return semuaKod.filter(k => set.has(k));
+    }
+    function visibleSchools() {
+      const set = new Set(selectedSchoolCodes());
+      return (state.metadata.schools || []).filter(x => set.has(x.kod));
+    }
+    function kodColFor(cat) {
+      const headers = state.metadata.headers[cat] || [];
+      return headers.find(h => ['KODSEKOLAH','KOD_SEKOLAH','KOD SEKOLAH','KOD'].includes(String(h).toUpperCase().trim())) || null;
+    }
+    function scopeConditions(cat) {
+      if (isSemuaSekolahDipilih()) return [];
+      const col = kodColFor(cat);
+      const kod = selectedSchoolCodes();
+      return (col && kod.length) ? [{ col, mode: 'in', values: kod }] : [];
+    }
+    function updateKpiSekolah() {
+      const jumlah = (state.metadata.schools || []).length;
+      const dipilih = selectedSchoolCodes().length;
+      const v = document.getElementById('ovSekolah');
+      const m = document.getElementById('ovSekolahMeta');
+      if (v) v.textContent = dipilih.toLocaleString('ms-MY');
+      if (m) m.textContent = isSemuaSekolahDipilih()
+        ? `Semua ${jumlah.toLocaleString('ms-MY')} sekolah • tekan untuk pilih`
+        : `daripada ${jumlah.toLocaleString('ms-MY')} sekolah • tekan untuk pilih`;
+    }
+    async function refreshKpiCounts() {
+      const ov = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = Number(val || 0).toLocaleString('ms-MY'); };
+      updateKpiSekolah();
+      const jCol = (state.metadata.headers.AKP || []).find(h => String(h).toUpperCase().includes('JAWATAN'));
+      const condAkp = [...scopeConditions('AKP')];
+      if (jCol) condAkp.push({ col: jCol, mode: 'in', values: ['PEMBANTU PENGURUSAN MURID (INTEGRASI)'] });
+      if (isSemuaSekolahDipilih()) {
+        ov('ovMurid', state.metadata.counts.MURID);
+        ov('ovGuru', state.metadata.counts.GURU);
+      }
+      try {
+        const kerja = [];
+        if (!isSemuaSekolahDipilih()) {
+          ['MURID', 'GURU'].forEach(cat => {
+            kerja.push(callGAS({ action: 'queryStats', categories: [cat], conditions: scopeConditions(cat), groupBy: '' })
+              .then(r => { const c = r && r.results && r.results[cat] && r.results[cat].count; if (c != null) ov(cat === 'MURID' ? 'ovMurid' : 'ovGuru', c); })
+              .catch(() => {}));
+          });
+        }
+        kerja.push(callGAS({ action: 'queryStats', categories: ['AKP'], conditions: condAkp, groupBy: '' })
+          .then(r => { const c = r && r.results && r.results.AKP && r.results.AKP.count; ov('ovAkp', c == null ? state.metadata.counts.AKP : c); })
+          .catch(() => ov('ovAkp', state.metadata.counts.AKP)));
+        await Promise.all(kerja);
+      } catch (e) {}
+    }
+    let sekolahTempPilihan = new Set();
+    function renderSenaraiPilihSekolah() {
+      const q = (document.getElementById('sekolahCariInput').value || '').trim().toUpperCase();
+      const senarai = state.metadata.schools || [];
+      document.getElementById('sekolahKiraan').textContent =
+        `${sekolahTempPilihan.size.toLocaleString('ms-MY')} daripada ${senarai.length.toLocaleString('ms-MY')} sekolah ditick` +
+        (sekolahTempPilihan.size === senarai.length && senarai.length ? ' — semua sekolah' : '');
+      const papar = senarai.filter(x => !q || x.kod.includes(q) || String(x.nama || '').toUpperCase().includes(q));
+      document.getElementById('sekolahSenarai').innerHTML = papar.length ? papar.map(x => `
+        <label style="display:flex;align-items:center;gap:12px;padding:12px 10px;border-bottom:1px solid #eef2f7;cursor:pointer;font-size:.95rem;">
+          <input type="checkbox" data-pilih-sekolah="${escapeHtml(x.kod)}" ${sekolahTempPilihan.has(x.kod) ? 'checked' : ''} style="width:24px;height:24px;flex:0 0 auto;" />
+          <span style="font-weight:800;color:#0d2a5c;white-space:nowrap;">${escapeHtml(x.kod)}</span>
+          <span>${escapeHtml(x.nama || 'Tiada Nama Sekolah')}</span>
+        </label>`).join('')
+        : '<div style="padding:16px;color:var(--text-muted);">Tiada sekolah sepadan carian.</div>';
+      document.querySelectorAll('[data-pilih-sekolah]').forEach(cb => cb.addEventListener('change', () => {
+        if (cb.checked) sekolahTempPilihan.add(cb.dataset.pilihSekolah);
+        else sekolahTempPilihan.delete(cb.dataset.pilihSekolah);
+        renderSenaraiPilihSekolah();
+      }));
+    }
+    function openPilihSekolah() {
+      if (!(state.metadata.schools || []).length) { showToast('Senarai sekolah belum dimuatkan. Cuba sebentar lagi.', true); return; }
+      sekolahTempPilihan = new Set(selectedSchoolCodes());
+      document.getElementById('sekolahCariInput').value = '';
+      renderSenaraiPilihSekolah();
+      document.getElementById('sekolahModal').classList.add('open');
+    }
+    function closePilihSekolah() { document.getElementById('sekolahModal').classList.remove('open'); }
+    document.getElementById('btnPilihSekolah').addEventListener('click', (e) => { e.stopPropagation(); openPilihSekolah(); });
+    document.getElementById('kadSekolah').addEventListener('click', openPilihSekolah);
+    document.getElementById('kadSekolah').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPilihSekolah(); } });
+    document.getElementById('btnTutupSekolahModal').addEventListener('click', closePilihSekolah);
+    document.getElementById('sekolahModal').addEventListener('click', (e) => { if (e.target.id === 'sekolahModal') closePilihSekolah(); });
+    document.getElementById('sekolahCariInput').addEventListener('input', renderSenaraiPilihSekolah);
+    document.getElementById('btnSekolahSemua').addEventListener('click', () => {
+      sekolahTempPilihan = new Set((state.metadata.schools || []).map(x => x.kod));
+      renderSenaraiPilihSekolah();
+    });
+    document.getElementById('btnSekolahKosong').addEventListener('click', () => {
+      sekolahTempPilihan = new Set();
+      renderSenaraiPilihSekolah();
+    });
+    document.getElementById('btnSimpanSekolah').addEventListener('click', () => {
+      if (!sekolahTempPilihan.size) { showToast('Tick sekurang-kurangnya 1 sekolah dahulu.', true); return; }
+      const jumlah = (state.metadata.schools || []).length;
+      const simpan = sekolahTempPilihan.size >= jumlah
+        ? { semua: true }
+        : { kod: [...sekolahTempPilihan] };
+      try { localStorage.setItem(SEKOLAH_PILIHAN_KEY, JSON.stringify(simpan)); } catch (e) {}
+      closePilihSekolah();
+      updateKpiSekolah();
+      refreshKpiCounts();
+      window.dispatchEvent(new CustomEvent('sekolahPilihanBerubah'));
+      if (state.currentSchool && !selectedSchoolCodes().includes(state.currentSchool.kodSekolah)) {
+        state.currentSchool = null;
+        document.getElementById('schoolResultArea').style.display = 'none';
+        document.getElementById('dashboardPlaceholder').style.display = 'block';
+        showToast('Sekolah yang dibuka tadi tidak lagi ditick, paparannya dikosongkan.');
+      } else {
+        showToast(simpan.semua ? 'Semua sekolah dipaparkan. Pilihan disimpan dalam device ini.' : `${sekolahTempPilihan.size} sekolah dipilih. Pilihan disimpan dalam device ini.`);
+      }
+    });
 
     async function callGAS(payload) {
       const tries = RETRYABLE_ACTIONS.includes(payload.action) ? 3 : 1;
@@ -1652,19 +1806,7 @@
           schools: res.schools || []
         };
         if (window.renderAdvPanel) setTimeout(window.renderAdvPanel, 0);
-        const ov=(id,v)=>{const e=document.getElementById(id); if(e) e.textContent=Number(v||0).toLocaleString('ms-MY');};
-        ov('ovSekolah',state.metadata.schools.length); ov('ovMurid',state.metadata.counts.MURID);
-        ov('ovGuru',state.metadata.counts.GURU);
-        // Kad AKP: bilangan PEMBANTU PENGURUSAN MURID (INTEGRASI) sahaja
-        (async () => {
-          try {
-            const jCol = (state.metadata.headers.AKP || []).find(h => String(h).toUpperCase().includes('JAWATAN'));
-            if (!jCol) { ov('ovAkp', state.metadata.counts.AKP); return; }
-            const r = await callGAS({ action: 'queryStats', categories: ['AKP'], conditions: [{ col: jCol, mode: 'in', values: ['PEMBANTU PENGURUSAN MURID (INTEGRASI)'] }], groupBy: '' });
-            const c = r && r.results && r.results.AKP && r.results.AKP.count;
-            ov('ovAkp', c == null ? state.metadata.counts.AKP : c);
-          } catch (e) { ov('ovAkp', state.metadata.counts.AKP); }
-        })();
+        refreshKpiCounts();
 
         // Pastikan pilihan kolum lalai tersedia bagi setiap kategori
         ['MURID', 'GURU', 'AKP'].forEach((cat) => {
@@ -1704,7 +1846,7 @@
 
     function renderSchoolSuggestions(keyword) {
       const q = String(keyword || '').trim().toUpperCase();
-      const list = state.metadata.schools.filter(s =>
+      const list = visibleSchools().filter(s =>
         !q || s.kod.includes(q) || s.nama.toUpperCase().includes(q)
       ).slice(0, 40);
 
@@ -1881,6 +2023,10 @@
       }
       // Ambil kod pertama sekiranya pengguna menaip kod + nama
       const kod = raw.split(/\s+/)[0].toUpperCase();
+      if (!isSemuaSekolahDipilih() && !selectedSchoolCodes().includes(kod)) {
+        showToast(`Sekolah ${kod} tidak ditick dalam Pilih Sekolah. Tick dahulu pada kad Sekolah.`, true);
+        return;
+      }
       const seq = ++schoolRequestSeq;
       const btn = document.getElementById('btnLoadSchool');
 
@@ -2824,13 +2970,13 @@
       const rowsCache = new Map(); // kunci -> { p: Promise, t: masa }
       const ROWS_TTL = 10 * 60 * 1000;
       function rowsKey(cat) {
-        return JSON.stringify([state.metadata.dataVer || '', cat, lastRun ? lastRun.conds : [], listColsFor(cat), adv.listLimit]);
+        return JSON.stringify([state.metadata.dataVer || '', cat, lastRun ? lastRun.conds : [], scopeConditions(cat), listColsFor(cat), adv.listLimit]);
       }
       function fetchRows(cat, force) {
         const key = rowsKey(cat);
         const hit = rowsCache.get(key);
         if (hit && !force && Date.now() - hit.t < ROWS_TTL) return hit.p;
-        const p = callGAS({ action: 'queryRows', category: cat, conditions: lastRun.conds, columns: listColsFor(cat), limit: adv.listLimit, refresh: !!force });
+        const p = callGAS({ action: 'queryRows', category: cat, conditions: [...(lastRun.conds || []), ...scopeConditions(cat)], columns: listColsFor(cat), limit: adv.listLimit, refresh: !!force });
         const entry = { p, t: Date.now(), done: false };
         rowsCache.set(key, entry);
         p.then(() => { entry.done = true; }, () => { if (rowsCache.get(key) === entry) rowsCache.delete(key); });
@@ -3163,7 +3309,11 @@
         const btn = document.getElementById('advRun');
         btn.disabled = true; out.innerHTML = '<div style="color:#64748b;">⏳ Mengira dalam semua data... (kali pertama boleh ambil masa beberapa saat)</div>';
         try {
-          const res = await callGAS({ action: 'queryStats', categories: adv.cats, conditions: conds, groupBy: adv.groupBy });
+          const res = { results: {} };
+          for (const catKira of adv.cats) {
+            const rKira = await callGAS({ action: 'queryStats', categories: [catKira], conditions: [...conds, ...scopeConditions(catKira)], groupBy: adv.groupBy });
+            Object.assign(res.results, (rKira && rKira.results) || {});
+          }
           const fmt = n => Number(n).toLocaleString('ms-MY');
           const desc = escapeHtml(describeAll(conds));
           out.innerHTML = `<div style="font-size:.85rem;color:#64748b;margin-bottom:8px;">Tapisan: ${desc}</div><div class="adv-res-grid">` +
@@ -3187,6 +3337,13 @@
         } catch (err) {
           out.innerHTML = `<div style="color:#dc2626;">Gagal: ${escapeHtml(err.message || String(err))}</div>`;
         } finally { btn.disabled = false; }
+      });
+      window.addEventListener('sekolahPilihanBerubah', () => {
+        rowsCache.clear();
+        lastRun = null;
+        list = null;
+        const out = document.getElementById('advResult');
+        if (out) out.innerHTML = '';
       });
       renderAdv();
     })();
