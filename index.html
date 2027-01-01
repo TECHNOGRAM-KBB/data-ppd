@@ -988,7 +988,20 @@
       .sort-toolbar .mini-search,.sort-select{flex:1 1 100%}
       .sort-dir{flex:1}
       .sort-toolbar .btn-3d{flex:1}
-      table.data-table{min-width:520px}
+      /* Telefon full-fit: kad penuh skrin, jadual leret kiri-kanan */
+      #appShell{padding:8px 8px 64px!important}
+      .search-panel,.data-section{padding:12px!important}
+      .adv-list{padding:10px;margin-left:-4px;margin-right:-4px;min-width:0}
+      .adv-list-head{flex-direction:column;align-items:stretch}
+      .adv-list-tools{display:grid;grid-template-columns:1fr 1fr;width:100%}
+      .adv-list-tools .btn-3d,.adv-list-tools .select-3d{width:100%;justify-content:center}
+      .table-wrapper{overflow-x:auto!important;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;max-width:100%;overscroll-behavior-x:contain}
+      table.data-table{width:max-content;min-width:100%}
+      .adv-list table.data-table{min-width:820px}
+      table.data-table th,table.data-table td{padding:9px 10px;font-size:.82rem}
+      table.data-table td{max-width:210px;overflow-wrap:break-word}
+      table.data-table th:nth-child(1),table.data-table td:nth-child(1){width:44px;min-width:44px;max-width:44px;text-align:center;padding-left:4px;padding-right:4px}
+      table.data-table th:nth-child(2),table.data-table td:nth-child(2){left:44px;width:168px;min-width:168px;max-width:168px}
     }
     @media print{.app-header,.sort-toolbar,.chip-row,.sort-hint,.scroll-hint,.overall-kpi{display:none!important}}
   </style>
