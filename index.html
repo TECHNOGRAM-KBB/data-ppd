@@ -1097,7 +1097,7 @@
         <div class="card-3d kpi-card"><div class="kpi-label">🏫 Sekolah</div><div class="kpi-value" id="ovSekolah">0</div><div class="kpi-meta">Semua sekolah dalam data</div></div>
         <div class="card-3d kpi-card kpi-murid"><div class="kpi-label">👨‍🎓 Murid</div><div class="kpi-value" id="ovMurid">0</div><div class="kpi-meta">Jumlah rekod murid</div></div>
         <div class="card-3d kpi-card kpi-guru"><div class="kpi-label">👩‍🏫 Guru</div><div class="kpi-value" id="ovGuru">0</div><div class="kpi-meta">Jumlah rekod guru</div></div>
-        <div class="card-3d kpi-card kpi-akp"><div class="kpi-label">🧑‍💼 AKP</div><div class="kpi-value" id="ovAkp">0</div><div class="kpi-meta">Jumlah rekod AKP</div></div>
+        <div class="card-3d kpi-card kpi-akp"><div class="kpi-label">🧑‍💼 AKP (Integrasi)</div><div class="kpi-value" id="ovAkp">…</div><div class="kpi-meta">Pembantu Pengurusan Murid (Integrasi) sahaja</div></div>
       </div>
       <div class="card-3d search-panel">
         <div class="search-grid">
@@ -1654,7 +1654,17 @@
         if (window.renderAdvPanel) setTimeout(window.renderAdvPanel, 0);
         const ov=(id,v)=>{const e=document.getElementById(id); if(e) e.textContent=Number(v||0).toLocaleString('ms-MY');};
         ov('ovSekolah',state.metadata.schools.length); ov('ovMurid',state.metadata.counts.MURID);
-        ov('ovGuru',state.metadata.counts.GURU); ov('ovAkp',state.metadata.counts.AKP);
+        ov('ovGuru',state.metadata.counts.GURU);
+        // Kad AKP: bilangan PEMBANTU PENGURUSAN MURID (INTEGRASI) sahaja
+        (async () => {
+          try {
+            const jCol = (state.metadata.headers.AKP || []).find(h => String(h).toUpperCase().includes('JAWATAN'));
+            if (!jCol) { ov('ovAkp', state.metadata.counts.AKP); return; }
+            const r = await callGAS({ action: 'queryStats', categories: ['AKP'], conditions: [{ col: jCol, mode: 'in', values: ['PEMBANTU PENGURUSAN MURID (INTEGRASI)'] }], groupBy: '' });
+            const c = r && r.results && r.results.AKP && r.results.AKP.count;
+            ov('ovAkp', c == null ? state.metadata.counts.AKP : c);
+          } catch (e) { ov('ovAkp', state.metadata.counts.AKP); }
+        })();
 
         // Pastikan pilihan kolum lalai tersedia bagi setiap kategori
         ['MURID', 'GURU', 'AKP'].forEach((cat) => {
