@@ -1633,9 +1633,16 @@
               .catch(() => {}));
           });
         }
-        kerja.push(callGAS({ action: 'queryStats', categories: ['AKP'], conditions: condAkp, groupBy: '' })
-          .then(r => { const c = r && r.results && r.results.AKP && r.results.AKP.count; ov('ovAkp', c == null ? state.metadata.counts.AKP : c); })
-          .catch(() => ov('ovAkp', state.metadata.counts.AKP)));
+        if (jCol) {
+          kerja.push(callGAS({ action: 'queryRows', category: 'AKP', conditions: scopeConditions('AKP'), columns: [jCol], limit: 10000 })
+            .then(r => {
+              const rows = (r && r.rows) || [];
+              const idx = ((r && r.headers) || [jCol]).indexOf(jCol);
+              const c = rows.filter(row => String(row[idx < 0 ? 0 : idx] || '').trim().toUpperCase() === 'PEMBANTU PENGURUSAN MURID (INTEGRASI)').length;
+              ov('ovAkp', c);
+            })
+            .catch(() => ov('ovAkp', state.metadata.counts.AKP)));
+        } else ov('ovAkp', state.metadata.counts.AKP);
         await Promise.all(kerja);
       } catch (e) {}
     }
@@ -2280,7 +2287,7 @@
       // Sekali bagi setiap sekolah; buang cip/Kosongkan tidak dipaksa semula.
       if (cat === 'AKP') {
         const kodSekolah = (state.currentSchool && (state.currentSchool.kodSekolah || state.currentSchool.kod || state.currentSchool.nama)) || '';
-        if (ts._defaultAkpFor !== kodSekolah) {
+        if (ts._defaultAkpFor !== kodSekolah && headers.length && allRows.length) {
           ts._defaultAkpFor = kodSekolah;
           const jIdx = headers.findIndex(h => String(h).toUpperCase().includes('JAWATAN'));
           const nilaiLalai = 'PEMBANTU PENGURUSAN MURID (INTEGRASI)';
