@@ -1003,6 +1003,35 @@
       table.data-table th:nth-child(1),table.data-table td:nth-child(1){width:44px;min-width:44px;max-width:44px;text-align:center;padding-left:4px;padding-right:4px}
       table.data-table th:nth-child(2),table.data-table td:nth-child(2){left:44px;width:168px;min-width:168px;max-width:168px}
     }
+
+    /* ===== Filter gaya Excel penuh ===== */
+    .filter-backdrop{position:fixed;inset:0;background:rgba(2,12,40,.55);z-index:9998;display:none}
+    .filter-backdrop.open{display:block}
+    .filter-menu{width:360px;max-width:calc(100vw - 16px);max-height:85vh;padding:0;border-radius:16px;overflow:hidden}
+    .filter-menu.open{display:flex;flex-direction:column}
+    .fm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;background:linear-gradient(180deg,#12356e,#081c40);color:#fff}
+    .fm-head .fm-title{color:#fff;font-size:1rem;text-transform:none;letter-spacing:0;padding:0;white-space:normal}
+    .fm-close{width:40px;height:40px;min-width:40px;border-radius:10px;border:1px solid #ffffff55;background:#ffffff22;color:#fff;font-size:1.1rem;font-weight:800;cursor:pointer}
+    .fm-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px}
+    .fm-sort-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+    .fm-sort-row .fm-item{justify-content:center;border:1.5px solid #c9dcff;background:#eef4ff;padding:12px 6px;font-weight:800}
+    .fm-sort-row .fm-item.active{background:linear-gradient(180deg,#1d4ed8,#1e3a8a);color:#fff}
+    .fm-search{padding:12px;font-size:1rem;border-radius:10px}
+    .fm-list{max-height:34vh}
+    .fm-check{padding:10px 8px;font-size:.95rem}
+    .fm-check input{width:20px;height:20px;min-width:20px}
+    .fm-extra{margin-top:12px;border:1.5px solid #f0d48a;background:#fffaf0;border-radius:12px;padding:10px}
+    .fm-extra h4{margin:0 0 8px;font-size:.9rem;color:#5c4303}
+    .fm-extra select,.fm-extra input[type=text],.fm-extra input[type=number],.fm-extra input[type=date]{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;margin-bottom:8px;background:#fff}
+    .fm-num-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .fm-note{font-size:.78rem;color:#64748b;margin:2px 0 0}
+    .fm-actions{position:sticky;bottom:0;background:#fff;padding:12px 14px;border-top:1px solid #e2e8f0;margin:0;display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+    .fm-actions .btn-3d{padding:14px;font-size:1rem;justify-content:center}
+    th.is-filtered .th-label{color:#f6c453}
+    @media (max-width:640px){
+      .filter-menu{left:0!important;right:0;top:auto!important;bottom:0;width:100%;max-width:100%;max-height:88vh;border-radius:20px 20px 0 0}
+      .fm-list{max-height:30vh}
+    }
     @media print{.app-header,.sort-toolbar,.chip-row,.sort-hint,.scroll-hint,.overall-kpi{display:none!important}}
   </style>
 </head>
@@ -2074,7 +2103,7 @@
           </div>
           ${(ts.sortKey||activeFilterCount||q) ? `<div class="chip-row">
             ${ts.sortKey?`<span class="active-chip">Disusun: ${escapeHtml(friendlyLabel(ts.sortKey))} ${ts.sortAsc?'A→Z':'Z→A'} <button type="button" data-chip-sort="${cat}" title="Buang susunan">×</button></span>`:''}
-            ${Object.keys(ts.filters||{}).filter(k=>headers.includes(k)).map(k=>`<span class="active-chip">${escapeHtml(friendlyLabel(k))}: ${ts.filters[k].size} nilai <button type="button" data-chip-filter="${cat}" data-chip-key="${escapeHtml(k)}" title="Buang tapisan">×</button></span>`).join('')}
+            ${Object.keys(ts.filters||{}).filter(k=>headers.includes(k)).map(k=>`<span class="active-chip">${escapeHtml(friendlyLabel(k))}: ${ts.filters[k].size} nilai${ts.filters[k].cond ? ' + ' + escapeHtml(filterCondLabel(ts.filters[k].cond)) : ''} <button type="button" data-chip-filter="${cat}" data-chip-key="${escapeHtml(k)}" title="Buang tapisan">×</button></span>`).join('')}
             ${q?`<span class="active-chip">Carian: “${escapeHtml(ts.search)}” <button type="button" data-chip-search="${cat}" title="Buang carian">×</button></span>`:''}
             <button class="btn-3d btn-white btn-sm" data-clear-filters="${cat}">✕ Kosongkan Semua</button>
           </div>`:''}
@@ -2236,7 +2265,169 @@
         .filter(k => k !== exceptKey && headers.includes(k))
         .map(k => ({ idx: headers.indexOf(k), set: filters[k] }));
       if (!active.length) return rows;
-      return rows.filter(r => active.every(f => f.set.has(String(r[f.idx] ?? '').trim())));
+      return rows.filter(r => active.every(f => { const v=String(r[f.idx] ?? '').trim(); return f.set.has(v) && matchFilterCond(v, f.set.cond); }));
+    }
+
+
+    /* ===== Panel filter gaya Excel penuh (dikongsi jadual sekolah + senarai) ===== */
+    function matchFilterCond(value, cond) {
+      if (!cond) return true;
+      const v = String(value ?? '').trim();
+      if (cond.text) {
+        const a = v.toUpperCase(), b = String(cond.text).trim().toUpperCase();
+        if (cond.textMode === 'starts') { if (!a.startsWith(b)) return false; }
+        else if (cond.textMode === 'equals') { if (a !== b) return false; }
+        else if (!a.includes(b)) return false;
+      }
+      if (cond.numMode) {
+        const p = parseSortable(v);
+        if (p.t !== 0 && p.t !== 1) return false;
+        if (cond.numMode === 'gt' && !(p.v > cond.num1)) return false;
+        if (cond.numMode === 'lt' && !(p.v < cond.num1)) return false;
+        if (cond.numMode === 'between' && !(p.v >= Math.min(cond.num1, cond.num2) && p.v <= Math.max(cond.num1, cond.num2))) return false;
+      }
+      return true;
+    }
+    function filterCondLabel(cond) {
+      if (!cond) return '';
+      const parts = [];
+      if (cond.text) parts.push((cond.textMode === 'starts' ? 'bermula “' : cond.textMode === 'equals' ? 'sama “' : 'mengandungi “') + cond.text + '”');
+      if (cond.numMode) {
+        const f = x => cond.isDate ? new Date(x).toLocaleDateString('ms-MY') : x;
+        parts.push(cond.numMode === 'gt' ? '> ' + f(cond.num1) : cond.numMode === 'lt' ? '< ' + f(cond.num1) : f(Math.min(cond.num1,cond.num2)) + ' – ' + f(Math.max(cond.num1,cond.num2)));
+      }
+      return parts.join(' + ');
+    }
+    function columnKind(values) {
+      const ne = values.filter(v => v !== '');
+      if (!ne.length) return 'text';
+      let num = 0, date = 0;
+      ne.forEach(v => { const t = parseSortable(v).t; if (t === 0) num++; else if (t === 1) date++; });
+      if (date / ne.length >= 0.7) return 'date';
+      if (num / ne.length >= 0.7) return 'number';
+      return 'text';
+    }
+    const filterBackdrop = document.createElement('div');
+    filterBackdrop.className = 'filter-backdrop';
+    document.body.appendChild(filterBackdrop);
+    filterBackdrop.addEventListener('click', () => closeFilterMenu());
+
+    function excelFilterPanelHtml(o) {
+      const cond = (o.current && o.current.cond) || {};
+      const kind = columnKind(o.values);
+      const numVal = x => x == null ? '' : (kind === 'date' ? new Date(x).toISOString().slice(0,10) : x);
+      return `
+        <div class="fm-head"><div class="fm-title">⧩ Tapis: ${escapeHtml(o.title)}</div>
+          <button type="button" class="fm-close" data-fm-close="1" aria-label="Tutup tapisan">✕</button></div>
+        <div class="fm-body">
+          <div class="fm-sort-row">
+            <button type="button" class="fm-item ${o.isSorted && o.asc ? 'active' : ''}" data-fm-sort="asc">↑ Susun A → Z</button>
+            <button type="button" class="fm-item ${o.isSorted && !o.asc ? 'active' : ''}" data-fm-sort="desc">↓ Susun Z → A</button>
+          </div>
+          ${o.isSorted ? '<button type="button" class="fm-item" data-fm-sort="none">✕ Buang Susunan</button>' : ''}
+          <input type="text" class="fm-search" placeholder="Cari nilai…" />
+          <div class="fm-list">
+            <label class="fm-check"><input type="checkbox" data-fm-all="1" /> <span class="v"><strong>(Pilih Semua)</strong></span></label>
+            ${o.values.map((v, i) => `
+              <label class="fm-check" data-fm-row="${escapeHtml(v.toUpperCase())}">
+                <input type="checkbox" data-fm-val="${i}" ${!o.current || o.current.has(v) ? 'checked' : ''} />
+                <span class="v" title="${escapeHtml(v)}">${v === '' ? '<em>(Kosong)</em>' : escapeHtml(v)}</span>
+                <span class="c">${o.fmt(o.counts.get(v))}</span>
+              </label>`).join('')}
+          </div>
+          <div class="fm-extra">
+            <h4>Tapisan teks</h4>
+            <select data-fm-textmode>
+              <option value="contains" ${cond.textMode==='contains'||!cond.textMode?'selected':''}>Mengandungi</option>
+              <option value="starts" ${cond.textMode==='starts'?'selected':''}>Bermula dengan</option>
+              <option value="equals" ${cond.textMode==='equals'?'selected':''}>Sama tepat</option>
+            </select>
+            <input type="text" data-fm-text placeholder="Taip teks tapisan (pilihan)…" value="${escapeHtml(cond.text || '')}" />
+            ${kind !== 'text' ? `
+            <h4 style="margin-top:6px;">Tapisan ${kind === 'date' ? 'tarikh' : 'nombor'}</h4>
+            <select data-fm-nummode>
+              <option value="" ${!cond.numMode?'selected':''}>— Tiada —</option>
+              <option value="gt" ${cond.numMode==='gt'?'selected':''}>Lebih besar daripada</option>
+              <option value="lt" ${cond.numMode==='lt'?'selected':''}>Lebih kecil daripada</option>
+              <option value="between" ${cond.numMode==='between'?'selected':''}>Antara</option>
+            </select>
+            <div class="fm-num-row">
+              <input type="${kind === 'date' ? 'date' : 'number'}" data-fm-num1 value="${numVal(cond.num1)}" placeholder="${kind === 'date' ? '' : 'Nilai'}" />
+              <input type="${kind === 'date' ? 'date' : 'number'}" data-fm-num2 value="${numVal(cond.num2)}" placeholder="${kind === 'date' ? '' : 'Nilai kedua (Antara)'}" />
+            </div>` : ''}
+            <p class="fm-note">Tapisan tambahan ini digabung secara <b>DAN</b> dengan nilai yang ditick di atas.</p>
+          </div>
+        </div>
+        <div class="fm-actions">
+          <button type="button" class="btn-3d btn-white" data-fm-clearall="1">Kosongkan</button>
+          <button type="button" class="btn-3d btn-primary" data-fm-ok="1">✓ Guna Tapisan</button>
+        </div>`;
+    }
+
+    function bindExcelFilterPanel(o) {
+      const valBoxes = () => [...filterMenu.querySelectorAll('[data-fm-val]')];
+      const allBox = filterMenu.querySelector('[data-fm-all]');
+      const syncAll = () => {
+        const vis = valBoxes().filter(cb => cb.closest('.fm-check').style.display !== 'none');
+        const n = vis.filter(cb => cb.checked).length;
+        allBox.checked = vis.length > 0 && n === vis.length;
+        allBox.indeterminate = n > 0 && n < vis.length;
+      };
+      syncAll();
+      allBox.addEventListener('change', () => {
+        valBoxes().forEach(cb => { if (cb.closest('.fm-check').style.display !== 'none') cb.checked = allBox.checked; });
+        syncAll();
+      });
+      valBoxes().forEach(cb => cb.addEventListener('change', syncAll));
+      filterMenu.querySelector('.fm-search').addEventListener('input', (e) => {
+        const q = e.target.value.trim().toUpperCase();
+        filterMenu.querySelectorAll('[data-fm-row]').forEach(row => { row.style.display = row.dataset.fmRow.includes(q) ? 'flex' : 'none'; });
+        if (q) valBoxes().forEach(cb => { cb.checked = cb.closest('.fm-check').style.display !== 'none'; });
+        syncAll();
+      });
+      filterMenu.querySelector('[data-fm-close]').addEventListener('click', closeFilterMenu);
+      filterMenu.querySelectorAll('[data-fm-sort]').forEach(b => b.addEventListener('click', () => o.onSort(b.dataset.fmSort)));
+      filterMenu.querySelector('[data-fm-clearall]').addEventListener('click', () => o.onApply(null));
+      filterMenu.querySelector('[data-fm-ok]').addEventListener('click', () => {
+        const kind = columnKind(o.values);
+        const cond = {};
+        const text = filterMenu.querySelector('[data-fm-text]').value.trim();
+        if (text) { cond.text = text; cond.textMode = filterMenu.querySelector('[data-fm-textmode]').value; }
+        const nm = filterMenu.querySelector('[data-fm-nummode]');
+        if (nm && nm.value) {
+          const parse = el => { const v = el.value; if (!v) return null; return kind === 'date' ? new Date(v + 'T00:00:00').getTime() : Number(v); };
+          const n1 = parse(filterMenu.querySelector('[data-fm-num1]'));
+          const n2 = parse(filterMenu.querySelector('[data-fm-num2]'));
+          if (n1 == null || isNaN(n1) || (nm.value === 'between' && (n2 == null || isNaN(n2)))) {
+            showToast('Sila isi nilai tapisan ' + (kind === 'date' ? 'tarikh' : 'nombor') + ' dengan lengkap.', true); return;
+          }
+          cond.numMode = nm.value; cond.num1 = n1; cond.num2 = n2; cond.isDate = kind === 'date';
+        }
+        const hasCond = !!(cond.text || cond.numMode);
+        const chosen = valBoxes().filter(cb => cb.checked).map(cb => o.values[Number(cb.dataset.fmVal)]);
+        if (!chosen.length) { showToast('Sila pilih sekurang-kurangnya satu nilai.', true); return; }
+        if (chosen.length === o.values.length && !hasCond) { o.onApply(null); return; }
+        const set = new Set(chosen);
+        if (hasCond) set.cond = cond;
+        o.onApply(set);
+      });
+    }
+
+    function positionFilterMenu(anchorEl) {
+      filterBackdrop.classList.add('open');
+      filterMenu.classList.add('open');
+      if (window.innerWidth > 640 && anchorEl) {
+        const rect = anchorEl.getBoundingClientRect();
+        const mw = filterMenu.offsetWidth, mh = filterMenu.offsetHeight;
+        let left = Math.max(8, Math.min(rect.right - mw, window.innerWidth - mw - 8));
+        let top = rect.bottom + 6;
+        if (top + mh > window.innerHeight - 8) top = Math.max(8, rect.top - mh - 6);
+        filterMenu.style.left = left + 'px';
+        filterMenu.style.top = top + 'px';
+      } else { filterMenu.style.left = '0px'; filterMenu.style.top = 'auto'; }
+      const se = filterMenu.querySelector('.fm-search');
+      if (se && window.matchMedia('(hover: hover) and (pointer: fine)').matches) se.focus({ preventScroll: true });
+      filterMenu._openedAt = Date.now(); filterMenu._w = window.innerWidth;
     }
 
     const filterMenu = document.createElement('div');
@@ -2246,6 +2437,7 @@
 
     function closeFilterMenu() {
       filterMenu.classList.remove('open');
+      filterBackdrop.classList.remove('open');
       filterMenu.dataset.cat = '';
       filterMenu.dataset.key = '';
     }
@@ -2270,100 +2462,12 @@
 
       filterMenu.dataset.cat = cat;
       filterMenu.dataset.key = key;
-      filterMenu.innerHTML = `
-        <div class="fm-title" title="${escapeHtml(key)}">${escapeHtml(key)}</div>
-        <button type="button" class="fm-item ${ts.sortKey === key && ts.sortAsc ? 'active' : ''}" data-fm-sort="asc">↑ Susun A → Z / Kecil → Besar</button>
-        <button type="button" class="fm-item ${ts.sortKey === key && !ts.sortAsc ? 'active' : ''}" data-fm-sort="desc">↓ Susun Z → A / Besar → Kecil</button>
-        ${ts.sortKey === key ? '<button type="button" class="fm-item" data-fm-sort="none">✕ Buang Susunan</button>' : ''}
-        <div class="fm-sep"></div>
-        ${current ? '<button type="button" class="fm-item" data-fm-clear="1">⧩ Kosongkan Tapisan Kolum Ini</button>' : ''}
-        <input type="text" class="fm-search" placeholder="Cari nilai..." />
-        <div class="fm-list">
-          <label class="fm-check"><input type="checkbox" data-fm-all="1" /> <span class="v"><strong>(Pilih Semua)</strong></span></label>
-          ${values.map((v, i) => `
-            <label class="fm-check" data-fm-row="${escapeHtml(v.toUpperCase())}">
-              <input type="checkbox" data-fm-val="${i}" ${!current || current.has(v) ? 'checked' : ''} />
-              <span class="v" title="${escapeHtml(v)}">${v === '' ? '<em>(Kosong)</em>' : escapeHtml(v)}</span>
-              <span class="c">${counts.get(v)}</span>
-            </label>`).join('')}
-        </div>
-        <div class="fm-actions">
-          <button type="button" class="btn-3d btn-white btn-sm" data-fm-cancel="1">Batal</button>
-          <button type="button" class="btn-3d btn-primary btn-sm" data-fm-ok="1">OK</button>
-        </div>
-      `;
-
-      const valBoxes = () => [...filterMenu.querySelectorAll('[data-fm-val]')];
-      const allBox = filterMenu.querySelector('[data-fm-all]');
-      const syncAll = () => {
-        const vis = valBoxes().filter(cb => cb.closest('.fm-check').style.display !== 'none');
-        const n = vis.filter(cb => cb.checked).length;
-        allBox.checked = vis.length > 0 && n === vis.length;
-        allBox.indeterminate = n > 0 && n < vis.length;
-      };
-      syncAll();
-
-      allBox.addEventListener('change', () => {
-        valBoxes().forEach(cb => {
-          if (cb.closest('.fm-check').style.display !== 'none') cb.checked = allBox.checked;
-        });
-        syncAll();
+      filterMenu.innerHTML = excelFilterPanelHtml({ title: friendlyLabel(key), values, counts, current, isSorted: ts.sortKey === key, asc: ts.sortAsc, fmt: n => n });
+      bindExcelFilterPanel({ values,
+        onSort: dir => { if (dir === 'none') { ts.sortKey = null; ts.sortAsc = true; } else { ts.sortKey = key; ts.sortAsc = dir === 'asc'; } ts.page = 1; closeFilterMenu(); renderTables(); },
+        onApply: set => { if (set) ts.filters[key] = set; else delete ts.filters[key]; ts.page = 1; closeFilterMenu(); renderTables(); }
       });
-      valBoxes().forEach(cb => cb.addEventListener('change', syncAll));
-
-      filterMenu.querySelector('.fm-search').addEventListener('input', (e) => {
-        const q = e.target.value.trim().toUpperCase();
-        filterMenu.querySelectorAll('[data-fm-row]').forEach(row => {
-          row.style.display = row.dataset.fmRow.includes(q) ? 'flex' : 'none';
-        });
-        // Seperti Excel: bila mencari, hanya nilai yang sepadan dipilih
-        if (q) valBoxes().forEach(cb => { cb.checked = cb.closest('.fm-check').style.display !== 'none'; });
-        syncAll();
-      });
-
-      filterMenu.querySelectorAll('[data-fm-sort]').forEach(b => b.addEventListener('click', () => {
-        const dir = b.dataset.fmSort;
-        if (dir === 'none') { ts.sortKey = null; ts.sortAsc = true; }
-        else { ts.sortKey = key; ts.sortAsc = dir === 'asc'; }
-        ts.page = 1;
-        closeFilterMenu();
-        renderTables();
-      }));
-
-      const clearBtn = filterMenu.querySelector('[data-fm-clear]');
-      if (clearBtn) clearBtn.addEventListener('click', () => {
-        delete ts.filters[key];
-        ts.page = 1;
-        closeFilterMenu();
-        renderTables();
-      });
-
-      filterMenu.querySelector('[data-fm-cancel]').addEventListener('click', closeFilterMenu);
-      filterMenu.querySelector('[data-fm-ok]').addEventListener('click', () => {
-        const chosen = valBoxes().filter(cb => cb.checked).map(cb => values[Number(cb.dataset.fmVal)]);
-        if (!chosen.length) {
-          showToast('Sila pilih sekurang-kurangnya satu nilai.', true);
-          return;
-        }
-        if (chosen.length === values.length) delete ts.filters[key];
-        else ts.filters[key] = new Set(chosen);
-        ts.page = 1;
-        closeFilterMenu();
-        renderTables();
-      });
-
-      filterMenu.classList.add('open');
-      const rect = anchorEl.getBoundingClientRect();
-      const mw = filterMenu.offsetWidth, mh = filterMenu.offsetHeight;
-      let left = Math.min(rect.right - mw, window.innerWidth - mw - 8);
-      left = Math.max(8, left);
-      let top = rect.bottom + 6;
-      if (top + mh > window.innerHeight - 8) top = Math.max(8, rect.top - mh - 6);
-      filterMenu.style.left = left + 'px';
-      filterMenu.style.top = top + 'px';
-      const searchEl = filterMenu.querySelector('.fm-search');
-      if (searchEl && window.matchMedia('(hover: hover) and (pointer: fine)').matches) searchEl.focus({ preventScroll: true });
-      filterMenu._openedAt = Date.now(); filterMenu._w = window.innerWidth;
+      positionFilterMenu(anchorEl);
     }
 
     document.addEventListener('click', (e) => {
@@ -2373,7 +2477,7 @@
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeFilterMenu(); });
     document.addEventListener('scroll', (e) => {
-      if (!filterMenu.classList.contains('open') || filterMenu.contains(e.target)) return;
+      if (!filterMenu.classList.contains('open') || filterMenu.contains(e.target) || window.innerWidth <= 640) return;
       if (Date.now() - (filterMenu._openedAt || 0) < 600) return;
       if (document.activeElement && filterMenu.contains(document.activeElement)) return;
       closeFilterMenu();
@@ -2756,7 +2860,7 @@
         const f = list.filters || {};
         const active = Object.keys(f).map(Number).filter(i => i !== exceptIdx && i < list.headers.length).map(i => ({ i, set: f[i] }));
         if (!active.length) return list.rows;
-        return list.rows.filter(r => active.every(a => a.set.has(String(r[a.i] ?? '').trim())));
+        return list.rows.filter(r => active.every(a => { const v=String(r[a.i] ?? '').trim(); return a.set.has(v) && matchFilterCond(v, a.set.cond); }));
       }
       function listFilterCount() { return list ? Object.keys(list.filters || {}).length : 0; }
 
@@ -2793,77 +2897,12 @@
 
         filterMenu.dataset.cat = 'ADV';
         filterMenu.dataset.key = String(i);
-        filterMenu.innerHTML = `
-          <div class="fm-title" title="${escapeHtml(key)}">${escapeHtml(key)}</div>
-          <button type="button" class="fm-item ${isSorted && list.asc ? 'active' : ''}" data-fm-sort="asc">↑ Susun A → Z / Kecil → Besar</button>
-          <button type="button" class="fm-item ${isSorted && !list.asc ? 'active' : ''}" data-fm-sort="desc">↓ Susun Z → A / Besar → Kecil</button>
-          ${isSorted ? '<button type="button" class="fm-item" data-fm-sort="none">✕ Buang Susunan</button>' : ''}
-          <div class="fm-sep"></div>
-          ${current ? '<button type="button" class="fm-item" data-fm-clear="1">⧩ Kosongkan Tapisan Kolum Ini</button>' : ''}
-          <input type="text" class="fm-search" placeholder="Cari nilai..." />
-          <div class="fm-list">
-            <label class="fm-check"><input type="checkbox" data-fm-all="1" /> <span class="v"><strong>(Pilih Semua)</strong></span></label>
-            ${values.map((v, k) => `
-              <label class="fm-check" data-fm-row="${escapeHtml(v.toUpperCase())}">
-                <input type="checkbox" data-fm-val="${k}" ${!current || current.has(v) ? 'checked' : ''} />
-                <span class="v" title="${escapeHtml(v)}">${v === '' ? '<em>(Kosong)</em>' : escapeHtml(v)}</span>
-                <span class="c">${fmtN(counts.get(v))}</span>
-              </label>`).join('')}
-          </div>
-          <div class="fm-actions">
-            <button type="button" class="btn-3d btn-white btn-sm" data-fm-cancel="1">Batal</button>
-            <button type="button" class="btn-3d btn-primary btn-sm" data-fm-ok="1">OK</button>
-          </div>
-        `;
-
-        const valBoxes = () => [...filterMenu.querySelectorAll('[data-fm-val]')];
-        const allBox = filterMenu.querySelector('[data-fm-all]');
-        const syncAll = () => {
-          const vis = valBoxes().filter(cb => cb.closest('.fm-check').style.display !== 'none');
-          const n = vis.filter(cb => cb.checked).length;
-          allBox.checked = vis.length > 0 && n === vis.length;
-          allBox.indeterminate = n > 0 && n < vis.length;
-        };
-        syncAll();
-        allBox.addEventListener('change', () => {
-          valBoxes().forEach(cb => { if (cb.closest('.fm-check').style.display !== 'none') cb.checked = allBox.checked; });
-          syncAll();
+        filterMenu.innerHTML = excelFilterPanelHtml({ title: friendlyLabel(key), values, counts, current, isSorted, asc: list.asc, fmt: fmtN });
+        bindExcelFilterPanel({ values,
+          onSort: dir => { if (dir === 'none') { list.sortIdx = -1; list.asc = true; } else { list.sortIdx = i; list.asc = dir === 'asc'; } list.page = 1; closeFilterMenu(); renderList(); },
+          onApply: set => { if (set) list.filters[i] = set; else delete list.filters[i]; list.page = 1; closeFilterMenu(); renderList(); }
         });
-        valBoxes().forEach(cb => cb.addEventListener('change', syncAll));
-        filterMenu.querySelector('.fm-search').addEventListener('input', (e) => {
-          const q = e.target.value.trim().toUpperCase();
-          filterMenu.querySelectorAll('[data-fm-row]').forEach(row => { row.style.display = row.dataset.fmRow.includes(q) ? 'flex' : 'none'; });
-          if (q) valBoxes().forEach(cb => { cb.checked = cb.closest('.fm-check').style.display !== 'none'; });
-          syncAll();
-        });
-        filterMenu.querySelectorAll('[data-fm-sort]').forEach(b => b.addEventListener('click', () => {
-          const dir = b.dataset.fmSort;
-          if (dir === 'none') { list.sortIdx = -1; list.asc = true; }
-          else { list.sortIdx = i; list.asc = dir === 'asc'; }
-          list.page = 1; closeFilterMenu(); renderList();
-        }));
-        const clearBtn = filterMenu.querySelector('[data-fm-clear]');
-        if (clearBtn) clearBtn.addEventListener('click', () => { delete list.filters[i]; list.page = 1; closeFilterMenu(); renderList(); });
-        filterMenu.querySelector('[data-fm-cancel]').addEventListener('click', closeFilterMenu);
-        filterMenu.querySelector('[data-fm-ok]').addEventListener('click', () => {
-          const chosen = valBoxes().filter(cb => cb.checked).map(cb => values[Number(cb.dataset.fmVal)]);
-          if (!chosen.length) { showToast('Sila pilih sekurang-kurangnya satu nilai.', true); return; }
-          if (chosen.length === values.length) delete list.filters[i];
-          else list.filters[i] = new Set(chosen);
-          list.page = 1; closeFilterMenu(); renderList();
-        });
-
-        filterMenu.classList.add('open');
-        const rect = anchorEl.getBoundingClientRect();
-        const mw = filterMenu.offsetWidth, mh = filterMenu.offsetHeight;
-        let left = Math.max(8, Math.min(rect.right - mw, window.innerWidth - mw - 8));
-        let top = rect.bottom + 6;
-        if (top + mh > window.innerHeight - 8) top = Math.max(8, rect.top - mh - 6);
-        filterMenu.style.left = left + 'px';
-        filterMenu.style.top = top + 'px';
-        const se = filterMenu.querySelector('.fm-search');
-        if (se && window.matchMedia('(hover: hover) and (pointer: fine)').matches) se.focus({ preventScroll: true });
-        filterMenu._openedAt = Date.now(); filterMenu._w = window.innerWidth;
+        positionFilterMenu(anchorEl);
       }
 
       function renderList() {
@@ -3026,7 +3065,7 @@
           ['Syarat', lastRun ? lastRun.desc : ''],
           ['Jumlah sepadan', list.count],
           ['Rekod dalam fail', sortedRows().length],
-          ['Tapisan kolum', listFilterCount() ? Object.keys(list.filters).map(i => `${list.headers[i]} (${list.filters[i].size} nilai)`).join('; ') : 'Tiada'],
+          ['Tapisan kolum', listFilterCount() ? Object.keys(list.filters).map(i => `${list.headers[i]} (${list.filters[i].size} nilai${list.filters[i].cond ? ' + ' + filterCondLabel(list.filters[i].cond) : ''})`).join('; ') : 'Tiada'],
           ['Susunan', list.sortIdx >= 0 ? `${list.headers[list.sortIdx]} (${list.asc ? 'A→Z' : 'Z→A'})` : 'Asal'],
           ['Tarikh', new Date().toLocaleString('ms-MY')]
         ]);

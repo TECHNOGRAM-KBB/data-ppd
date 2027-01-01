@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dashboard-sekolah-v14-telefon-fullfit';
+const CACHE_NAME = 'dashboard-sekolah-v15-filter-excel';
 const APP_SHELL = [
   './',
   './index.html',
