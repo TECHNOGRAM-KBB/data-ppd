@@ -1,13 +1,13 @@
 {
-  "name": "Dashboard Data Sekolah (Murid, Guru & AKP)",
-  "short_name": "Data Sekolah",
+  "name": "Data Pendidikan Khas KBB 2027",
+  "short_name": "Data KBB 2027",
   "description": "Aplikasi PWA perbandingan data Murid, Guru dan AKP mengikut Kod Sekolah berhubung terus dengan Google Sheets.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#071a3d",
+  "theme_color": "#071a3d",
   "lang": "ms-MY",
   "icons": [
     {

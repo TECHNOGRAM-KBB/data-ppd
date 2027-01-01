@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <script>window.GAS_URL = 'https://script.google.com/a/moe-dl.edu.my/macros/s/AKfycbz_py4Dd8DwTouwmilOfnGUQCpAOf6je4rLdxl2gGaQaxMOj8hFTO5GDwQDHFVg3OY-/exec'; /* URL Web App Google Apps Script (KEKAL untuk semua pengguna) */</script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#071a3d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Dashboard Data Sekolah | Murid, Guru & AKP</title>
+  <title>Data Pendidikan Khas KBB 2027 | Murid, Guru & AKP</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -403,7 +403,7 @@
     .adv-res-card td { padding: 3px 0; border-top: 1px solid var(--border, #eef2f7); }
     .adv-res-card td:last-child { text-align: right; font-weight: 700; }
     .adv-res-card .adv-list-btn { margin-top: 10px; width: 100%; }
-    /* ===== Senarai rekod Carian Meluas ===== */
+    /* ===== Senarai rekod Cari & Tapis Semua Sekolah ===== */
     .adv-list { margin-top: 16px; border: 1px solid var(--border-light); border-radius: 14px; padding: 14px; background: #ffffff; }
     .adv-list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
     .adv-list-title { font-size: 1rem; font-weight: 800; }
@@ -940,6 +940,57 @@
       .table-wrapper { overflow: visible !important; }
       table.data-table { min-width: auto !important; font-size: 9pt !important; }
     }
+
+    /* ===== SUSUNAN BAHARU SORT MUDAH (mockup Naim) ===== */
+    body{background:linear-gradient(180deg,#071a3d 0,#0a2450 240px,#eef3fb 241px,#f3f6fb 100%)}
+    .app-header{border-radius:20px;overflow:hidden;margin-bottom:14px;box-shadow:0 18px 40px -14px rgba(2,12,40,.55);border:2px solid #d9a92c;line-height:0;background:#071a3d}
+    .app-header img{width:100%;height:auto;display:block}
+    .topbar{background:linear-gradient(180deg,#0d2a5c,#081c40)!important;border:1px solid #d9a92c66!important}
+    .brand-text h2{color:#fff}.brand-text span{color:#f3d27a}
+    .nav-pills{background:#061633;padding:6px}
+    .nav-pill{color:#dbe7ff;padding:12px 18px;font-size:.92rem;border-radius:12px}
+    .nav-pill.active{background:linear-gradient(180deg,#f6c453,#d9a92c);color:#231a02;box-shadow:0 6px 14px -6px rgba(217,169,44,.8)}
+    .overall-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+    .overall-kpi .kpi-card{padding:16px}
+    .cat-tab{padding:13px 20px;font-size:.95rem;border-radius:14px}
+    .cat-tab.active-murid,.cat-tab.active-guru,.cat-tab.active-akp{background:linear-gradient(180deg,#f6c453,#d9a92c);color:#231a02;border-color:#b98a1d;border-bottom-color:#8a650f}
+    .sort-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#eef4ff;border:1px solid #c9dcff;border-radius:14px;padding:10px;margin-bottom:10px}
+    .sort-toolbar .mini-search{flex:1 1 180px;width:auto;padding:11px 12px}
+    .sort-label{font-weight:800;color:#0d2a5c}
+    .sort-select{width:auto;flex:1 1 160px;padding:11px 10px}
+    .sort-dir{padding:11px 16px;font-weight:800}
+    .sort-dir.active{background:linear-gradient(180deg,#1d4ed8,#1e3a8a);color:#fff;border-color:#1e3a8a}
+    .chip-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:8px}
+    .active-chip{display:inline-flex;align-items:center;gap:7px;background:#fff7dd;border:1.5px solid #d9a92c;color:#5c4303;font-weight:700;font-size:.82rem;padding:6px 8px 6px 12px;border-radius:999px}
+    .active-chip button{width:24px;height:24px;border-radius:50%;border:0;background:#0d2a5c;color:#fff;font-weight:800;cursor:pointer;line-height:1}
+    .sort-hint{font-size:.82rem;color:#475569;margin-bottom:8px}
+    .scroll-hint{font-size:.8rem;color:#64748b;margin-top:6px}
+    table.data-table thead th{background:linear-gradient(180deg,#12356e,#081c40);color:#fff;border-bottom:3px solid #d9a92c;text-transform:none;font-size:.85rem;padding:8px 10px}
+    table.data-table thead th:hover{background:#12356e}
+    .th-sort-ind{color:#f6c453;font-size:.95rem;min-width:16px;text-align:center}
+    .th-filter-btn{width:40px;height:40px;min-width:40px;border-radius:10px;font-size:1rem;background:#ffffff22;color:#fff;border-color:#ffffff55}
+    .th-filter-btn:hover{background:#f6c453;color:#231a02;border-color:#f6c453}
+    th.is-filtered .th-filter-btn,th.is-sorted .th-filter-btn{background:#f6c453;border-color:#f6c453;color:#231a02}
+    table.data-table tbody tr:nth-child(even){background:#f4f8ff}
+    .table-wrapper{position:relative}
+    table.data-table th:nth-child(1),table.data-table td:nth-child(1){position:sticky;left:0;z-index:3;background:#e8effc}
+    table.data-table thead th:nth-child(1){background:#081c40;z-index:5}
+    table.data-table th:nth-child(2),table.data-table td:nth-child(2){position:sticky;left:52px;z-index:3;background:#fff;box-shadow:6px 0 10px -8px rgba(15,23,42,.45);font-weight:700}
+    table.data-table thead th:nth-child(2){background:#081c40;z-index:5}
+    table.data-table tbody tr:nth-child(even) td:nth-child(2){background:#f4f8ff}
+    .adv-title{font-size:1.15rem;font-weight:800;color:#0d2a5c;margin-bottom:4px}
+    .adv-sub{font-size:.88rem;color:#475569;margin-bottom:14px}
+    .admin-subnav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+    @media (max-width:640px){
+      .overall-kpi{grid-template-columns:repeat(2,1fr)}
+      .nav-pill{padding:11px 6px;font-size:.8rem}
+      .cat-tab{flex:1;justify-content:center;padding:13px 6px}
+      .sort-toolbar .mini-search,.sort-select{flex:1 1 100%}
+      .sort-dir{flex:1}
+      .sort-toolbar .btn-3d{flex:1}
+      table.data-table{min-width:520px}
+    }
+    @media print{.app-header,.sort-toolbar,.chip-row,.sort-hint,.scroll-hint,.overall-kpi{display:none!important}}
   </style>
 </head>
 <body>
@@ -968,6 +1019,7 @@
 
   <!-- ================= APLIKASI UTAMA ================= -->
   <div id="appShell">
+    <div class="app-header"><img src="./header.png" alt="Data Pendidikan Khas KBB 2027 — Technogram PPD Kulim Bandar Baharu" /></div>
     <!-- BAR ATAS KORPORAT 3D -->
     <header class="card-3d topbar">
       <div class="brand">
@@ -977,15 +1029,15 @@
           </svg>
         </div>
         <div class="brand-text">
-          <h2>Sistem Dashboard Data Sekolah</h2>
+          <h2>Data Pendidikan Khas KBB 2027</h2>
           <span>Analisis Bersepadu Murid • Guru • AKP</span>
         </div>
       </div>
 
       <nav class="nav-pills" aria-label="Menu Utama">
-        <button class="nav-pill active" data-view="dashboard">📊 Dashboard</button>
-        <button class="nav-pill" data-view="upload">📤 Muat Naik Excel</button>
-        <button class="nav-pill" data-view="settings">⚙️ Tetapan</button>
+        <button class="nav-pill active" data-view="dashboard">🏠 Dashboard</button>
+        <button class="nav-pill" data-view="adv">🔎 Cari &amp; Tapis Semua Sekolah</button>
+        <button class="nav-pill" data-view="admin">⚙️ Admin</button>
       </nav>
 
       <div class="topbar-actions">
@@ -999,6 +1051,12 @@
 
     <!-- ================= PAPARAN 1: DASHBOARD PERBANDINGAN SEKOLAH ================= -->
     <section id="view-dashboard" class="view-panel active">
+      <div class="overall-kpi">
+        <div class="card-3d kpi-card"><div class="kpi-label">🏫 Sekolah</div><div class="kpi-value" id="ovSekolah">0</div><div class="kpi-meta">Semua sekolah dalam data</div></div>
+        <div class="card-3d kpi-card kpi-murid"><div class="kpi-label">👨‍🎓 Murid</div><div class="kpi-value" id="ovMurid">0</div><div class="kpi-meta">Jumlah rekod murid</div></div>
+        <div class="card-3d kpi-card kpi-guru"><div class="kpi-label">👩‍🏫 Guru</div><div class="kpi-value" id="ovGuru">0</div><div class="kpi-meta">Jumlah rekod guru</div></div>
+        <div class="card-3d kpi-card kpi-akp"><div class="kpi-label">🧑‍💼 AKP</div><div class="kpi-value" id="ovAkp">0</div><div class="kpi-meta">Jumlah rekod AKP</div></div>
+      </div>
       <div class="card-3d search-panel">
         <div class="search-grid">
           <div class="autocomplete-box">
@@ -1011,35 +1069,12 @@
         </div>
       </div>
 
-      <!-- CARIAN MELUAS SELURUH NEGARA -->
-      <div class="card-3d search-panel" id="advPanel">
-        <details id="advDetails">
-          <summary class="field-label adv-summary">🔎 Carian Meluas — kira jumlah dalam semua data (seluruh Malaysia)</summary>
-          <div class="adv-body">
-            <div class="adv-row">
-              <span class="field-label" style="margin:0;">Cari dalam:</span>
-              <label class="adv-chk"><input type="checkbox" data-adv-cat="MURID"> Murid</label>
-              <label class="adv-chk"><input type="checkbox" data-adv-cat="GURU"> Guru</label>
-              <label class="adv-chk"><input type="checkbox" data-adv-cat="AKP"> AKP</label>
-            </div>
-            <div id="advConds"></div>
-            <div class="adv-row">
-              <button type="button" id="advAddCond" class="btn-3d btn-white btn-sm">＋ Tambah Syarat</button>
-              <label class="field-label" style="margin:0;" for="advGroup">Pecahan ikut:</label>
-              <select id="advGroup" class="select-3d adv-sel"></select>
-              <button type="button" id="advRun" class="btn-3d btn-primary">📊 Kira Jumlah</button>
-            </div>
-            <div id="advResult"></div>
-          </div>
-        </details>
-      </div>
-
       <!-- KEADAAN KOSONG SEBELUM CARIAN -->
       <div id="dashboardPlaceholder" class="card-3d empty-state">
         <div style="font-size:2.6rem; margin-bottom:10px;">🏫</div>
         <h3 style="font-size:1.1rem; font-weight:800; color:var(--text-main); margin-bottom:6px;">Pilih Kod Sekolah Untuk Membandingkan Data</h3>
         <p style="font-size:0.9rem; max-width:520px; margin:0 auto;">
-          Taip kod sekolah pada kotak carian di atas untuk memaparkan senarai <strong>Murid</strong>, <strong>Guru</strong>, dan <strong>AKP</strong> secara serentak mengikut pilihan kolum anda.
+          Taip kod sekolah pada kotak carian di atas untuk memaparkan senarai <strong>Murid</strong>, <strong>Guru</strong>, dan <strong>AKP</strong> mengikut tab Murid, Guru atau AKP dan pilihan kolum anda.
         </p>
       </div>
 
@@ -1058,7 +1093,7 @@
             <h2 id="resNamaSekolah" class="school-title">NAMA SEKOLAH</h2>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <button id="btnExportSchool" class="btn-3d btn-emerald btn-sm">📥 Eksport Excel Sekolah</button>
+            <button id="btnExportSchool" class="btn-3d btn-white btn-sm">📥 Eksport Semua Data Sekolah</button>
             <button id="btnPrintSchool" class="btn-3d btn-white btn-sm">🖨️ Cetak Laporan</button>
           </div>
         </div>
@@ -1090,15 +1125,48 @@
         <!-- TAB KATEGORI & MOD PAPARAN -->
         <div class="control-bar">
           <div class="sub-tabs">
-            <button class="cat-tab active-all" data-catmode="ALL">📋 Semua Serentak</button>
-            <button class="cat-tab" data-catmode="MURID">👨‍🎓 Murid <span class="count-chip" id="chipMurid">0</span></button>
+            <button class="cat-tab active-murid" data-catmode="MURID">👨‍🎓 Murid <span class="count-chip" id="chipMurid">0</span></button>
             <button class="cat-tab" data-catmode="GURU">👩‍🏫 Guru <span class="count-chip" id="chipGuru">0</span></button>
             <button class="cat-tab" data-catmode="AKP">🧑‍💼 AKP <span class="count-chip" id="chipAkp">0</span></button>
+            <button class="cat-tab" data-catmode="ALL">📋 Semua</button>
           </div>
         </div>
 
         <!-- KONTAINER JADUAL 3 KATEGORI -->
         <div id="tablesContainer"></div>
+      </div>
+    </section>
+
+    <section id="view-adv" class="view-panel">
+      <!-- CARIAN MELUAS SELURUH NEGARA -->
+      <div class="card-3d search-panel" id="advPanel">
+        <div id="advDetails"><div class="adv-title">🔎 Cari &amp; Tapis Semua Sekolah</div><p class="adv-sub">Pilih data, tambah tapisan jika perlu, kemudian tekan <strong>Papar Senarai</strong> untuk terus lihat, susun dan tapis senarai — atau <strong>Kira Jumlah</strong> untuk jumlah dan pecahan.</p>
+          <div class="adv-body">
+            <div class="adv-row">
+              <span class="field-label" style="margin:0;">Data:</span>
+              <label class="adv-chk"><input type="checkbox" data-adv-cat="MURID"> Murid</label>
+              <label class="adv-chk"><input type="checkbox" data-adv-cat="GURU"> Guru</label>
+              <label class="adv-chk"><input type="checkbox" data-adv-cat="AKP"> AKP</label>
+            </div>
+            <div id="advConds"></div>
+            <div class="adv-row">
+              <button type="button" id="advAddCond" class="btn-3d btn-white btn-sm">＋ Tambah Tapisan</button>
+              <label class="field-label" style="margin:0;" for="advGroup">Pecahan jumlah ikut:</label>
+              <select id="advGroup" class="select-3d adv-sel"></select>
+              <button type="button" id="advShowList" class="btn-3d btn-emerald">📋 Papar Senarai</button>
+              <button type="button" id="advRun" class="btn-3d btn-primary">📊 Kira Jumlah</button>
+            </div>
+            <div id="advResult"></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <section id="view-admin" class="view-panel">
+      <div class="admin-subnav">
+        <button class="btn-3d btn-primary" data-admin-go="upload">📤 Muat Naik Excel</button>
+        <button class="btn-3d btn-white" data-admin-go="settings">⚙️ Tetapan</button>
       </div>
     </section>
 
@@ -1257,12 +1325,16 @@
       AKP:   { label: 'Senarai AKP',   color: '#d97706' }
     };
 
+    const FRIENDLY_COLS = {NAMA:'Nama',NOKP:'No. KP',NO_KP:'No. KP',JANTINA:'Jantina',IDKELAS:'Kelas',KELAS:'Kelas',KETURUNAN:'Keturunan',AGAMA:'Agama',STATUS_OKU:'Status OKU',SES:'SES',JAWATAN:'Jawatan',GRED_PENYANDANG:'Gred Penyandang',OPSYEN_DOMINAN:'Opsyen Dominan',TARAF_JAWATAN:'Taraf Jawatan',TELEFON:'Telefon',KODSEKOLAH:'Kod Sekolah',KOD_SEKOLAH:'Kod Sekolah',NAMASEKOLAH:'Nama Sekolah',NAMA_SEKOLAH:'Nama Sekolah',TAHUN:'Tahun',TINGKATAN:'Tingkatan',NEGERI:'Negeri',PPD:'PPD',DAERAH:'Daerah',KATEGORI_OKU:'Kategori OKU',JENIS_OKU:'Jenis OKU',NO_KAD_OKU:'No. Kad OKU',TARIKH_LAHIR:'Tarikh Lahir',UMUR:'Umur',ALAMAT:'Alamat'};
+    function friendlyLabel(col){ const k=String(col||'').trim().toUpperCase(); if(FRIENDLY_COLS[k]) return FRIENDLY_COLS[k];
+      return String(col||'').replace(/_/g,' ').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()); }
+
     // Keadaan Global Aplikasi
     const state = {
       gasUrl: DEFAULT_GAS_URL.startsWith('http') ? DEFAULT_GAS_URL : '',
       metadata: { headers: { MURID: [], GURU: [], AKP: [] }, counts: { MURID: 0, GURU: 0, AKP: 0 }, schools: [] },
       currentSchool: null,
-      catMode: 'ALL',
+      catMode: 'MURID',
       selectedCols: {
         MURID: JSON.parse(localStorage.getItem('ds_cols_MURID') || 'null'),
         GURU:  JSON.parse(localStorage.getItem('ds_cols_GURU')  || 'null'),
@@ -1359,7 +1431,7 @@
     }
 
     /* ========================================================================
-     * KESELAMATAN KATA LALUAN (101010)
+     * KESELAMATAN KATA LALUAN
      * ======================================================================== */
     function unlockApp() {
       const val = document.getElementById('pinInput').value.trim();
@@ -1397,12 +1469,29 @@
     /* ========================================================================
      * NAVIGASI UTAMA & INISIALISASI
      * ======================================================================== */
+    function showView(view) {
+      document.querySelectorAll('.view-panel').forEach(v => v.classList.remove('active'));
+      if (view === 'admin') {
+        document.getElementById('view-admin').classList.add('active');
+        document.getElementById('view-upload').classList.add('active');
+      } else {
+        document.getElementById('view-' + view).classList.add('active');
+      }
+      if (view === 'adv' && window.renderAdvPanel) window.renderAdvPanel();
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
     document.querySelectorAll('.nav-pill').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.nav-pill').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.view-panel').forEach(v => v.classList.remove('active'));
         btn.classList.add('active');
-        document.getElementById('view-' + btn.dataset.view).classList.add('active');
+        showView(btn.dataset.view);
+      });
+    });
+    document.querySelectorAll('[data-admin-go]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.view-panel').forEach(v => v.classList.remove('active'));
+        document.getElementById('view-admin').classList.add('active');
+        document.getElementById('view-' + btn.dataset.adminGo).classList.add('active');
       });
     });
 
@@ -1521,6 +1610,9 @@
           schools: res.schools || []
         };
         if (window.renderAdvPanel) setTimeout(window.renderAdvPanel, 0);
+        const ov=(id,v)=>{const e=document.getElementById(id); if(e) e.textContent=Number(v||0).toLocaleString('ms-MY');};
+        ov('ovSekolah',state.metadata.schools.length); ov('ovMurid',state.metadata.counts.MURID);
+        ov('ovGuru',state.metadata.counts.GURU); ov('ovAkp',state.metadata.counts.AKP);
 
         // Pastikan pilihan kolum lalai tersedia bagi setiap kategori
         ['MURID', 'GURU', 'AKP'].forEach((cat) => {
@@ -1907,13 +1999,13 @@
                   ${activeCols.map((col) => {
                     const isSorted = ts.sortKey === col;
                     const isFiltered = !!(ts.filters && ts.filters[col]);
-                    const arrow = isSorted ? (ts.sortAsc ? '▲' : '▼') : '';
+                    const arrow = isSorted ? (ts.sortAsc ? '↑' : '↓') : '⇅';
                     const icon = isFiltered ? '⧩' : '▾';
                     return `<th class="th-excel ${isSorted ? 'is-sorted' : ''} ${isFiltered ? 'is-filtered' : ''}">
                       <div class="th-inner">
-                        <span class="th-label" data-sort-cat="${cat}" data-sort-key="${escapeHtml(col)}" title="Klik untuk susun">${escapeHtml(col)}</span>
+                        <span class="th-label" data-sort-cat="${cat}" data-sort-key="${escapeHtml(col)}" title="Klik untuk susun A–Z / Z–A (${escapeHtml(col)})">${escapeHtml(friendlyLabel(col))}</span>
                         <span class="th-sort-ind">${arrow}</span>
-                        <button type="button" class="th-filter-btn" data-filter-cat="${cat}" data-filter-key="${escapeHtml(col)}" title="Susun & Tapis (gaya Excel)">${icon}</button>
+                        <button type="button" class="th-filter-btn" data-filter-cat="${cat}" data-filter-key="${escapeHtml(col)}" title="Tapis ${escapeHtml(friendlyLabel(col))}" aria-label="Tapis ${escapeHtml(friendlyLabel(col))}">${icon}</button>
                       </div>
                     </th>`;
                   }).join('')}
@@ -1953,13 +2045,29 @@
                 <span style="font-size:0.78rem; color:var(--text-muted);">${allRows.length} rekod keseluruhan</span>
               </div>
             </div>
-            <div class="section-tools">
-              <input type="text" class="input-3d mini-search" data-search="${cat}" value="${escapeHtml(ts.search)}" placeholder="Tapis dalam ${meta.label.toLowerCase()}..." />
-              ${(activeFilterCount || ts.sortKey) ? `<button class="btn-3d btn-white btn-sm" data-clear-filters="${cat}">✕ Kosongkan Susun/Tapis${activeFilterCount ? ` (${activeFilterCount})` : ''}</button>` : ''}
-              <button class="btn-3d btn-white btn-sm" data-open-cols="${cat}">⚙️ Pilih Kolum (${activeCols.length})</button>
             </div>
+          <div class="sort-toolbar">
+            <input type="text" class="input-3d mini-search" data-search="${cat}" value="${escapeHtml(ts.search)}" placeholder="🔍 Cari dalam ${meta.label.toLowerCase()}..." />
+            <span class="sort-label">Susun ikut:</span>
+            <select class="select-3d sort-select" data-sort-select="${cat}">
+              <option value="">— Pilih kolum —</option>
+              ${activeCols.map(c=>`<option value="${escapeHtml(c)}" ${ts.sortKey===c?'selected':''}>${escapeHtml(friendlyLabel(c))}</option>`).join('')}
+            </select>
+            <button type="button" class="btn-3d btn-white btn-sm sort-dir ${ts.sortKey&&ts.sortAsc?'active':''}" data-sort-dir="${cat}:asc">A → Z</button>
+            <button type="button" class="btn-3d btn-white btn-sm sort-dir ${ts.sortKey&&!ts.sortAsc?'active':''}" data-sort-dir="${cat}:desc">Z → A</button>
+            <button type="button" class="btn-3d btn-primary btn-sm" data-open-filter="${cat}">⧩ Tapis</button>
+            <button class="btn-3d btn-white btn-sm" data-open-cols="${cat}">⚙️ Pilih Kolum (${activeCols.length})</button>
+            <button type="button" class="btn-3d btn-emerald btn-sm" data-export-view="${cat}">📥 Eksport Paparan Ini</button>
           </div>
+          ${(ts.sortKey||activeFilterCount||q) ? `<div class="chip-row">
+            ${ts.sortKey?`<span class="active-chip">Disusun: ${escapeHtml(friendlyLabel(ts.sortKey))} ${ts.sortAsc?'A→Z':'Z→A'} <button type="button" data-chip-sort="${cat}" title="Buang susunan">×</button></span>`:''}
+            ${Object.keys(ts.filters||{}).filter(k=>headers.includes(k)).map(k=>`<span class="active-chip">${escapeHtml(friendlyLabel(k))}: ${ts.filters[k].size} nilai <button type="button" data-chip-filter="${cat}" data-chip-key="${escapeHtml(k)}" title="Buang tapisan">×</button></span>`).join('')}
+            ${q?`<span class="active-chip">Carian: “${escapeHtml(ts.search)}” <button type="button" data-chip-search="${cat}" title="Buang carian">×</button></span>`:''}
+            <button class="btn-3d btn-white btn-sm" data-clear-filters="${cat}">✕ Kosongkan Semua</button>
+          </div>`:''}
+          <div class="sort-hint">ℹ️ Klik kepala kolum untuk susun A–Z / Z–A. Tekan butang ▾ pada kepala kolum untuk tapis nilai.</div>
           ${tableHtml}
+          <div class="scroll-hint">↔️ Leret jadual ke kiri/kanan untuk lihat kolum lain — kolum nama kekal di kiri.</div>
         </div>
       `;
     }
@@ -2010,7 +2118,33 @@
             renderTables();
           });
         }
+        const sortSel = document.querySelector(`[data-sort-select="${cat}"]`);
+        if (sortSel) sortSel.addEventListener('change', () => {
+          const ts2 = state.tableState[cat];
+          ts2.sortKey = sortSel.value || null; ts2.page = 1; renderTables();
+        });
+        document.querySelectorAll(`[data-sort-dir^="${cat}:"]`).forEach(b => b.addEventListener('click', () => {
+          const ts2 = state.tableState[cat];
+          if (!ts2.sortKey) {
+            const ds = state.currentSchool.data[cat] || {headers:[]};
+            const chosen2 = (state.selectedCols[cat]||[]).filter(c=>ds.headers.includes(c));
+            ts2.sortKey = chosen2[0] || ds.headers[0] || null;
+          }
+          ts2.sortAsc = b.dataset.sortDir.endsWith(':asc'); ts2.page = 1; renderTables();
+        }));
+        const tapisBtn = document.querySelector(`[data-open-filter="${cat}"]`);
+        if (tapisBtn) tapisBtn.addEventListener('click', () => {
+          const ts2 = state.tableState[cat];
+          const key = ts2.sortKey || (document.querySelector(`[data-filter-cat="${cat}"]`)||{}).dataset?.filterKey;
+          const anchor = document.querySelector(`[data-filter-cat="${cat}"][data-filter-key="${CSS.escape(key||'')}"]`) || tapisBtn;
+          if (key) openFilterMenu(cat, key, anchor);
+        });
+        const expBtn = document.querySelector(`[data-export-view="${cat}"]`);
+        if (expBtn) expBtn.addEventListener('click', () => exportView(cat));
       });
+      document.querySelectorAll('[data-chip-sort]').forEach(b=>b.addEventListener('click',()=>{const t=state.tableState[b.dataset.chipSort];t.sortKey=null;t.sortAsc=true;t.page=1;renderTables();}));
+      document.querySelectorAll('[data-chip-filter]').forEach(b=>b.addEventListener('click',()=>{const t=state.tableState[b.dataset.chipFilter];delete t.filters[b.dataset.chipKey];t.page=1;renderTables();}));
+      document.querySelectorAll('[data-chip-search]').forEach(b=>b.addEventListener('click',()=>{const t=state.tableState[b.dataset.chipSearch];t.search='';t.page=1;renderTables();}));
 
       document.querySelectorAll('[data-sort-cat]').forEach(el => {
         el.addEventListener('click', () => {
@@ -2247,9 +2381,7 @@
       let adv = { cats: ['MURID'], conds: [{ col: '', mode: 'in', value: '', values: [] }], groupBy: '', open: false };
       try { adv = Object.assign(adv, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) {}
       const save = () => { try { localStorage.setItem(LS, JSON.stringify(adv)); } catch (e) {} };
-      const det = document.getElementById('advDetails');
-      det.open = !!adv.open;
-      det.addEventListener('toggle', () => { adv.open = det.open; save(); if (det.open) renderAdv(); });
+      adv.open = true;
 
       function allCols() {
         const set = new Set();
@@ -2258,9 +2390,9 @@
       }
       function opts(cols, sel, blank) {
         return (blank ? `<option value="">${blank}</option>` : '') +
-          cols.map(c => `<option value="${escapeHtml(c)}" ${c === sel ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+          cols.map(c => `<option value="${escapeHtml(c)}" ${c === sel ? 'selected' : ''}>${escapeHtml(friendlyLabel(c))}</option>`).join('');
       }
-      /* ---------- Syarat: label, ringkasan & keterangan ---------- */
+      /* ---------- Tapisan: label, ringkasan & keterangan ---------- */
       const normV = v => String(v == null ? '' : v).replace(/[\u00A0\u2007\u202F\u200B\u200C\u200D\uFEFF]/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();
       const showV = v => (v === '' ? '(Kosong)' : v);
       function modeLabel(c) {
@@ -2738,7 +2870,7 @@
             <div class="adv-list-head">
               <div>
                 <div class="adv-list-title">${meta.label} — ${fmtN(list.count)} rekod</div>
-                <div class="adv-list-sub">Syarat: ${escapeHtml(lastRun ? lastRun.desc : '')}${list.sortIdx >= 0 ? ` • Disusun ikut ${escapeHtml(list.headers[list.sortIdx])} (${list.asc ? 'A→Z' : 'Z→A'})` : ' • Klik tajuk kolum untuk susun, atau ▾ untuk susun & tapis'}${listFilterCount() ? ` • ${listFilterCount()} tapisan kolum aktif` : ''}</div>
+                <div class="adv-list-sub">Tapisan: ${escapeHtml(lastRun ? lastRun.desc : '')}${list.sortIdx >= 0 ? ` • Disusun ikut ${escapeHtml(list.headers[list.sortIdx])} (${list.asc ? 'A→Z' : 'Z→A'})` : ' • Klik kepala kolum untuk susun A–Z / Z–A, atau ▾ untuk tapis'}${listFilterCount() ? ` • ${listFilterCount()} tapisan kolum aktif` : ''}</div>
               </div>
               <div class="adv-list-tools">
                 ${(listFilterCount() || list.sortIdx >= 0) ? `<button type="button" class="btn-3d btn-white btn-sm" data-adv-clear>✕ Kosongkan Susun/Tapis${listFilterCount() ? ` (${listFilterCount()})` : ''}</button>` : ''}
@@ -2759,12 +2891,12 @@
                   ${[1000, 5000, 20000, 60000].map(n => `<option value="${n}" ${adv.listLimit === n ? 'selected' : ''}>Had ${fmtN(n)} rekod</option>`).join('')}
                 </select>
                 <button type="button" class="btn-3d btn-white btn-sm" data-adv-print>🖨️ Cetak</button>
-                <button type="button" class="btn-3d btn-emerald btn-sm" data-adv-xlsx>📥 Excel</button>
+                <button type="button" class="btn-3d btn-emerald btn-sm" data-adv-xlsx>📥 Eksport Paparan Ini</button>
                 <button type="button" class="btn-3d btn-white btn-sm" data-adv-pdf>📄 PDF</button>
                 <button type="button" class="btn-3d btn-white btn-sm" data-adv-close title="Tutup senarai">✕</button>
               </div>
             </div>
-            ${list.truncated ? `<div class="adv-warn">⚠️ Hanya <b>${fmtN(list.rows.length)}</b> daripada <b>${fmtN(list.count)}</b> rekod diambil. Tambah syarat carian atau naikkan had rekod untuk lihat semua.</div>` : ''}
+            ${list.truncated ? `<div class="adv-warn">⚠️ Hanya <b>${fmtN(list.rows.length)}</b> daripada <b>${fmtN(list.count)}</b> rekod diambil. Tambah tapisan atau naikkan had rekod untuk lihat semua.</div>` : ''}
             ${!rows.length ? (listFilterCount() ? '<div class="empty-state" style="padding:22px;">Tiada rekod sepadan dengan tapisan semasa. <button type="button" class="btn-3d btn-white btn-sm" data-adv-clear style="margin-left:8px;">✕ Kosongkan Tapisan</button></div>' : '<div class="empty-state" style="padding:22px;">Tiada rekod.</div>') : `
             <div class="table-wrapper" style="max-height:640px;overflow:auto;">
               <table class="data-table">
@@ -2775,9 +2907,9 @@
                     const isFiltered = !!list.filters[i];
                     return `<th class="th-excel ${isSorted ? 'is-sorted' : ''} ${isFiltered ? 'is-filtered' : ''}">
                       <div class="th-inner">
-                        <span class="th-label" data-adv-sort="${i}" title="Klik untuk susun">${escapeHtml(h)}</span>
-                        <span class="th-sort-ind">${isSorted ? (list.asc ? '▲' : '▼') : ''}</span>
-                        <button type="button" class="th-filter-btn" data-adv-filter="${i}" title="Susun & Tapis (gaya Excel)">${isFiltered ? '⧩' : '▾'}</button>
+                        <span class="th-label" data-adv-sort="${i}" title="Klik untuk susun A–Z / Z–A (${escapeHtml(h)})">${escapeHtml(friendlyLabel(h))}</span>
+                        <span class="th-sort-ind">${isSorted ? (list.asc ? '↑' : '↓') : '⇅'}</span>
+                        <button type="button" class="th-filter-btn" data-adv-filter="${i}" title="Tapis ${escapeHtml(friendlyLabel(h))}" aria-label="Tapis ${escapeHtml(friendlyLabel(h))}">${isFiltered ? '⧩' : '▾'}</button>
                       </div>
                     </th>`;
                   }).join('')}
@@ -2836,7 +2968,7 @@
         });
       }
 
-      function listTitle() { return `${CAT_META[list.cat].label} — Carian Meluas`; }
+      function listTitle() { return `${CAT_META[list.cat].label} — Cari & Tapis Semua Sekolah`; }
       function listFileBase() { return `Carian_${list.cat}_${todayStr()}`; }
       function listAoa() {
         return [['BIL', ...list.headers], ...sortedRows().map((r, k) => [k + 1, ...list.headers.map((_, i) => r[i] ?? '')])];
@@ -2861,7 +2993,7 @@
             tr { break-inside: avoid; }
           </style></head><body>
           <h1>${escapeHtml(listTitle())}</h1>
-          <div class="sub">Syarat: ${escapeHtml(lastRun ? lastRun.desc : '')} • ${fmtN(aoa.length - 1)}${(list.truncated || aoa.length - 1 !== list.rows.length) ? ' daripada ' + fmtN(list.truncated ? list.count : list.rows.length) : ''} rekod • Dicetak: ${new Date().toLocaleString('ms-MY')}</div>
+          <div class="sub">Tapisan: ${escapeHtml(lastRun ? lastRun.desc : '')} • ${fmtN(aoa.length - 1)}${(list.truncated || aoa.length - 1 !== list.rows.length) ? ' daripada ' + fmtN(list.truncated ? list.count : list.rows.length) : ''} rekod • Dicetak: ${new Date().toLocaleString('ms-MY')}</div>
           <table><thead><tr>${aoa[0].map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
           <tbody>${aoa.slice(1).map(r => `<tr>${r.map(v => `<td>${escapeHtml(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>
           <script>window.onload = function () { setTimeout(function () { window.print(); }, 200); };<\/script>
@@ -2902,7 +3034,7 @@
         const fs = nCols > 14 ? 5.5 : nCols > 10 ? 6.5 : 7.5;
         doc.setFontSize(13); doc.text(listTitle(), 10, 12);
         doc.setFontSize(8); doc.setTextColor(71, 85, 105);
-        const sub = `Syarat: ${lastRun ? lastRun.desc : ''}  |  ${fmtN(aoa.length - 1)}${(list.truncated || aoa.length - 1 !== list.rows.length) ? ' daripada ' + fmtN(list.truncated ? list.count : list.rows.length) : ''} rekod  |  ${new Date().toLocaleString('ms-MY')}`;
+        const sub = `Tapisan: ${lastRun ? lastRun.desc : ''}  |  ${fmtN(aoa.length - 1)}${(list.truncated || aoa.length - 1 !== list.rows.length) ? ' daripada ' + fmtN(list.truncated ? list.count : list.rows.length) : ''} rekod  |  ${new Date().toLocaleString('ms-MY')}`;
         doc.text(doc.splitTextToSize(sub, 277), 10, 17);
         doc.autoTable({
           head: [aoa[0]],
@@ -2928,6 +3060,15 @@
         adv.conds.push({ col: '', mode: 'in', value: '', values: [] }); save(); renderAdv();
       });
       document.getElementById('advGroup').addEventListener('change', e => { adv.groupBy = e.target.value; save(); });
+      document.getElementById('advShowList').addEventListener('click', async () => {
+        if (!adv.cats.length) { showToast('Sila tick sekurang-kurangnya satu data.', true); return; }
+        closeAdvMenu();
+        const conds = validConds(-1);
+        lastRun = { conds: conds.map(c => ({ ...c, values: c.values ? c.values.slice() : undefined })), desc: describeAll(conds) };
+        const out = document.getElementById('advResult');
+        out.innerHTML = '<div id="advList"></div>';
+        await loadList(adv.cats[0]);
+      });
       document.getElementById('advRun').addEventListener('click', async () => {
         if (!adv.cats.length) { showToast('Sila tick sekurang-kurangnya satu data.', true); return; }
         closeAdvMenu();
@@ -2939,7 +3080,7 @@
           const res = await callGAS({ action: 'queryStats', categories: adv.cats, conditions: conds, groupBy: adv.groupBy });
           const fmt = n => Number(n).toLocaleString('ms-MY');
           const desc = escapeHtml(describeAll(conds));
-          out.innerHTML = `<div style="font-size:.85rem;color:#64748b;margin-bottom:8px;">Syarat: ${desc}</div><div class="adv-res-grid">` +
+          out.innerHTML = `<div style="font-size:.85rem;color:#64748b;margin-bottom:8px;">Tapisan: ${desc}</div><div class="adv-res-grid">` +
             adv.cats.map(cat => {
               const r = res.results[cat] || {};
               if (r.count == null) return `<div class="adv-res-card"><b>${CAT_META[cat].label}</b><div style="color:#dc2626;margin-top:6px;">Kolum tiada dalam data ini: ${escapeHtml((r.missing || []).join(', '))}</div></div>`;
@@ -3037,6 +3178,27 @@
     /* ========================================================================
      * EKSPORT LAPORAN SEKOLAH KE EXCEL & CETAK
      * ======================================================================== */
+    function exportView(cat) {
+      if (!state.currentSchool) return;
+      if (typeof XLSX === 'undefined') { showToast('Pustaka Excel belum dimuatkan. Semak sambungan internet.', true); return; }
+      const ds = state.currentSchool.data[cat] || { headers: [], rows: [] };
+      const headers = ds.headers || [];
+      const chosen = (state.selectedCols[cat] || []).filter(c => headers.includes(c));
+      const activeCols = chosen.length ? chosen : headers.slice(0, Math.min(6, headers.length));
+      const colIndexes = activeCols.map(c => headers.indexOf(c));
+      const ts = state.tableState[cat];
+      let rows = applyColumnFilters(cat, ds.rows || [], headers, null);
+      const q = ts.search.trim().toLowerCase();
+      if (q) rows = rows.filter(r => colIndexes.some(i => String(r[i] || '').toLowerCase().includes(q)));
+      const sortIdx = ts.sortKey ? headers.indexOf(ts.sortKey) : -1;
+      if (sortIdx >= 0) rows = [...rows].sort((a,b)=>excelCompare(a[sortIdx],b[sortIdx],ts.sortAsc));
+      const aoa = [['Bil', ...activeCols.map(friendlyLabel)], ...rows.map((r,k)=>[k+1, ...colIndexes.map(i=>r[i] ?? '')])];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), cat);
+      const fname = `Paparan_${cat}_${state.currentSchool.kodSekolah}_${new Date().toISOString().slice(0,10)}.xlsx`;
+      XLSX.writeFile(wb, fname);
+      showToast(`${rows.length.toLocaleString('ms-MY')} rekod paparan ini dieksport ke ${fname}.`);
+    }
     document.getElementById('btnExportSchool').addEventListener('click', () => {
       if (!state.currentSchool) return;
       const wb = XLSX.utils.book_new();

@@ -25,3 +25,13 @@ Bilangan sama dengan database lama semasa migrasi. Fungsi migrasiDariDatabaseLam
 - Ubah code.gs dalam repo ini; backend akan memuatkan versi terkini (cache sehingga 5 minit).
 - Selepas muat naik data besar, jalankan binaSemulaIndeks dalam Apps Script jika perlu.
 - Jangan padam tab DATA_MURID, DATA_GURU, DATA_AKP dan INDEKS_SEKOLAH.
+
+## Susunan baharu Sort Mudah (1 Jan 2027)
+- Header Technogram DATA PENDIDIKAN KHAS KBB 2027 (header.png) lebar penuh.
+- Menu: Dashboard | Cari & Tapis Semua Sekolah | Admin (Muat Naik Excel + Tetapan bawah Admin).
+- Tab Murid/Guru/AKP besar, lalai Murid. Kad ringkasan Sekolah/Murid/Guru/AKP.
+- Jalur sort jelas: Cari, Susun ikut, A→Z/Z→A, Tapis, Pilih Kolum, Eksport Paparan Ini; cip tapisan/susunan boleh buang; ikon ⇅ kekal kepala kolum, butang tapis 40px.
+- Cari & Tapis Semua Sekolah: Papar Senarai terus tanpa wajib Kira Jumlah dahulu.
+- Eksport Paparan Ini ikut carian/tapisan/susunan skrin; Eksport Semua Data Sekolah berasingan.
+- Telefon: kolum nama melekat kiri, zoom cubit dibenarkan. Cache sw.js v13-sort-mudah.
+- Database/backend tidak diubah dalam versi ini.
