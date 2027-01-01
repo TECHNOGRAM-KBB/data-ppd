@@ -1655,7 +1655,12 @@
         `${sekolahTempPilihan.size.toLocaleString('ms-MY')} daripada ${senarai.length.toLocaleString('ms-MY')} sekolah ditick` +
         (sekolahTempPilihan.size === senarai.length && senarai.length ? ' — semua sekolah' : '') +
         (viewSemasa === 'ada' ? ' • view semasa: Ada Guru Pendidikan Khas' : viewSemasa === 'tiada' ? ' • view semasa: Tiada Guru Pendidikan Khas' : ' • view semasa: Semua Sekolah');
-      const papar = senarai.filter(x => !q || x.kod.includes(q) || String(x.nama || '').toUpperCase().includes(q));
+      const papar = senarai.filter(x => !q || x.kod.includes(q) || String(x.nama || '').toUpperCase().includes(q))
+        .sort((a, b) => {
+          const adaA = guruKhasKodSet && guruKhasKodSet.has(a.kod) ? 0 : 1;
+          const adaB = guruKhasKodSet && guruKhasKodSet.has(b.kod) ? 0 : 1;
+          return adaA - adaB || String(a.kod).localeCompare(String(b.kod));
+        });
       document.getElementById('sekolahSenarai').innerHTML = papar.length ? papar.map(x => `
         <label style="display:flex;align-items:center;gap:12px;padding:12px 10px;border-bottom:1px solid #eef2f7;cursor:pointer;font-size:.95rem;">
           <input type="checkbox" data-pilih-sekolah="${escapeHtml(x.kod)}" ${sekolahTempPilihan.has(x.kod) ? 'checked' : ''} style="width:24px;height:24px;flex:0 0 auto;" />
