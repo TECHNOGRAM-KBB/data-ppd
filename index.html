@@ -1099,6 +1099,15 @@
         <div class="card-3d kpi-card kpi-guru"><div class="kpi-label">👩‍🏫 Guru</div><div class="kpi-value" id="ovGuru">0</div><div class="kpi-meta">Jumlah rekod guru</div></div>
         <div class="card-3d kpi-card kpi-akp"><div class="kpi-label">🧑‍💼 AKP (Integrasi)</div><div class="kpi-value" id="ovAkp">…</div><div class="kpi-meta">Pembantu Pengurusan Murid (Integrasi) sahaja</div></div>
       </div>
+      <div class="card-3d" style="padding:14px 16px;margin-bottom:16px;">
+        <div style="font-weight:800;color:#0d2a5c;margin-bottom:10px;">👩‍🏫 View Sekolah Ikut Guru Pendidikan Khas</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn-3d btn-white" data-view-guru-khas="semua" style="flex:1;min-width:150px;padding:13px 10px;">Semua Sekolah</button>
+          <button type="button" class="btn-3d btn-white" data-view-guru-khas="ada" style="flex:1;min-width:180px;padding:13px 10px;">Ada Guru Pendidikan Khas</button>
+          <button type="button" class="btn-3d btn-white" data-view-guru-khas="tiada" style="flex:1;min-width:190px;padding:13px 10px;">Tiada Guru Pendidikan Khas</button>
+        </div>
+        <div id="viewGuruKhasNote" style="font-size:.85rem;color:var(--text-sub);margin-top:9px;">View ini digabung dengan tick Pilih Sekolah dan disimpan dalam device ini.</div>
+      </div>
       <div class="card-3d search-panel">
         <div class="search-grid">
           <div class="autocomplete-box">
@@ -1463,13 +1472,120 @@
       return { semua: true, kod: [] };
     }
     function isSemuaSekolahDipilih() { return loadPilihanSekolah().semua; }
-    function selectedSchoolCodes() {
+    function tickedSchoolCodes() {
       const pilihan = loadPilihanSekolah();
       const semuaKod = (state.metadata.schools || []).map(x => x.kod);
       if (pilihan.semua) return semuaKod;
       const set = new Set(pilihan.kod);
       return semuaKod.filter(k => set.has(k));
     }
+    /* ===== VIEW GURU PENDIDIKAN KHAS — simpan device, gabung dengan tick ===== */
+    const VIEW_GURU_KHAS_KEY = 'ds_view_guru_khas_v1';
+    const GURU_KHAS_CACHE_KEY = 'ds_guru_khas_kod_v1';
+    let guruKhasKodSet = null;      // Set kod sekolah ada Guru Pendidikan Khas
+    let guruKhasStatus = 'belum';   // belum | siap | tiada-data
+    let guruKhasPromise = null;
+    function loadViewGuruKhas() {
+      try {
+        const v = localStorage.getItem(VIEW_GURU_KHAS_KEY);
+        if (['semua', 'ada', 'tiada'].includes(v)) return v;
+      } catch (e) {}
+      return 'semua';
+    }
+    function selectedSchoolCodes() {
+      // Skop akhir = tick Pilih Sekolah DAN view Guru Pendidikan Khas
+      const tick = tickedSchoolCodes();
+      const view = loadViewGuruKhas();
+      if (view === 'semua' || guruKhasStatus !== 'siap' || !guruKhasKodSet) return tick;
+      return tick.filter(k => view === 'ada' ? guruKhasKodSet.has(k) : !guruKhasKodSet.has(k));
+    }
+    function isFullScope() {
+      const jumlah = (state.metadata.schools || []).length;
+      return jumlah > 0 && selectedSchoolCodes().length >= jumlah;
+    }
+    function guruKhasCols() {
+      return (state.metadata.headers.GURU || []).filter(h =>
+        /OPSYEN|JAWATAN|BIDANG|SUBJEK|MATA.?PELAJARAN/i.test(String(h)));
+    }
+    async function ensureGuruKhasData() {
+      if (guruKhasStatus === 'siap' || guruKhasStatus === 'tiada-data') return guruKhasStatus;
+      if (guruKhasPromise) return guruKhasPromise;
+      guruKhasPromise = (async () => {
+        const dataVer = state.metadata.dataVer || '';
+        try {
+          const cache = JSON.parse(localStorage.getItem(GURU_KHAS_CACHE_KEY) || 'null');
+          if (cache && cache.dataVer === dataVer && Array.isArray(cache.kod)) {
+            guruKhasKodSet = new Set(cache.kod.map(k => String(k).toUpperCase()));
+            guruKhasStatus = 'siap';
+            return guruKhasStatus;
+          }
+        } catch (e) {}
+        const cols = guruKhasCols();
+        const kodCol = kodColFor('GURU');
+        if (!cols.length || !kodCol) {
+          guruKhasStatus = 'tiada-data';
+          updateViewGuruKhasUI();
+          return guruKhasStatus;
+        }
+        try {
+          const set = new Set();
+          await Promise.all(cols.map(col =>
+            callGAS({ action: 'queryStats', categories: ['GURU'],
+              conditions: [{ col, mode: 'contains', value: 'PENDIDIKAN KHAS' }], groupBy: kodCol })
+              .then(r => {
+                const groups = (r && r.results && r.results.GURU && r.results.GURU.groups) || {};
+                Object.keys(groups).forEach(k => { if (groups[k] > 0) set.add(String(k).trim().toUpperCase()); });
+              })));
+          const semuaKod = new Set((state.metadata.schools || []).map(x => x.kod));
+          guruKhasKodSet = new Set([...set].filter(k => semuaKod.has(k)));
+          guruKhasStatus = 'siap';
+          try { localStorage.setItem(GURU_KHAS_CACHE_KEY, JSON.stringify({ dataVer, kod: [...guruKhasKodSet] })); } catch (e) {}
+        } catch (e) {
+          guruKhasStatus = 'tiada-data';
+        }
+        updateViewGuruKhasUI();
+        return guruKhasStatus;
+      })();
+      try { return await guruKhasPromise; } finally { guruKhasPromise = null; }
+    }
+    function updateViewGuruKhasUI() {
+      const view = loadViewGuruKhas();
+      document.querySelectorAll('[data-view-guru-khas]').forEach(b => {
+        const aktif = b.dataset.viewGuruKhas === view;
+        b.classList.toggle('btn-primary', aktif);
+        b.classList.toggle('btn-white', !aktif);
+        b.setAttribute('aria-pressed', aktif ? 'true' : 'false');
+      });
+      const note = document.getElementById('viewGuruKhasNote');
+      if (!note) return;
+      const jumlah = (state.metadata.schools || []).length;
+      if (guruKhasStatus === 'tiada-data') {
+        note.textContent = 'Data guru tidak cukup untuk kesan Guru Pendidikan Khas (kolum opsyen/jawatan tiada) — semua sekolah dipaparkan.';
+      } else if (guruKhasStatus === 'siap' && guruKhasKodSet) {
+        const ada = guruKhasKodSet.size;
+        note.textContent = `${ada.toLocaleString('ms-MY')} sekolah ada Guru Pendidikan Khas • ${(jumlah - ada).toLocaleString('ms-MY')} tiada • view digabung dengan tick Pilih Sekolah, disimpan dalam device ini.`;
+      } else {
+        note.textContent = 'Menyemak data guru untuk kesan Guru Pendidikan Khas…';
+      }
+    }
+    async function setViewGuruKhas(view) {
+      try { localStorage.setItem(VIEW_GURU_KHAS_KEY, view); } catch (e) {}
+      updateViewGuruKhasUI();
+      if (view !== 'semua') await ensureGuruKhasData();
+      updateViewGuruKhasUI();
+      updateKpiSekolah();
+      refreshKpiCounts();
+      window.dispatchEvent(new CustomEvent('sekolahPilihanBerubah'));
+      if (state.currentSchool && !selectedSchoolCodes().includes(state.currentSchool.kodSekolah)) {
+        state.currentSchool = null;
+        document.getElementById('schoolResultArea').style.display = 'none';
+        document.getElementById('dashboardPlaceholder').style.display = 'block';
+        showToast('Sekolah yang dibuka tadi di luar view semasa, paparannya dikosongkan.');
+      }
+    }
+    document.querySelectorAll('[data-view-guru-khas]').forEach(b =>
+      b.addEventListener('click', () => setViewGuruKhas(b.dataset.viewGuruKhas)));
+    updateViewGuruKhasUI();
     function visibleSchools() {
       const set = new Set(selectedSchoolCodes());
       return (state.metadata.schools || []).filter(x => set.has(x.kod));
@@ -1479,20 +1595,24 @@
       return headers.find(h => ['KODSEKOLAH','KOD_SEKOLAH','KOD SEKOLAH','KOD'].includes(String(h).toUpperCase().trim())) || null;
     }
     function scopeConditions(cat) {
-      if (isSemuaSekolahDipilih()) return [];
+      if (isFullScope()) return [];
       const col = kodColFor(cat);
+      if (!col) return [];
       const kod = selectedSchoolCodes();
-      return (col && kod.length) ? [{ col, mode: 'in', values: kod }] : [];
+      return [{ col, mode: 'in', values: kod.length ? kod : ['__TIADA_SEKOLAH_DALAM_SKOP__'] }];
     }
     function updateKpiSekolah() {
       const jumlah = (state.metadata.schools || []).length;
       const dipilih = selectedSchoolCodes().length;
+      const view = loadViewGuruKhas();
       const v = document.getElementById('ovSekolah');
       const m = document.getElementById('ovSekolahMeta');
       if (v) v.textContent = dipilih.toLocaleString('ms-MY');
-      if (m) m.textContent = isSemuaSekolahDipilih()
-        ? `Semua ${jumlah.toLocaleString('ms-MY')} sekolah • tekan untuk pilih`
-        : `daripada ${jumlah.toLocaleString('ms-MY')} sekolah • tekan untuk pilih`;
+      if (!m) return;
+      if (view === 'ada' && guruKhasStatus === 'siap') m.textContent = `sekolah ada Guru Pendidikan Khas • daripada ${jumlah.toLocaleString('ms-MY')} • tekan untuk pilih`;
+      else if (view === 'tiada' && guruKhasStatus === 'siap') m.textContent = `sekolah tiada Guru Pendidikan Khas • daripada ${jumlah.toLocaleString('ms-MY')} • tekan untuk pilih`;
+      else if (isSemuaSekolahDipilih()) m.textContent = `Semua ${jumlah.toLocaleString('ms-MY')} sekolah • tekan untuk pilih`;
+      else m.textContent = `daripada ${jumlah.toLocaleString('ms-MY')} sekolah • tekan untuk pilih`;
     }
     async function refreshKpiCounts() {
       const ov = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = Number(val || 0).toLocaleString('ms-MY'); };
@@ -1500,13 +1620,13 @@
       const jCol = (state.metadata.headers.AKP || []).find(h => String(h).toUpperCase().includes('JAWATAN'));
       const condAkp = [...scopeConditions('AKP')];
       if (jCol) condAkp.push({ col: jCol, mode: 'in', values: ['PEMBANTU PENGURUSAN MURID (INTEGRASI)'] });
-      if (isSemuaSekolahDipilih()) {
+      if (isFullScope()) {
         ov('ovMurid', state.metadata.counts.MURID);
         ov('ovGuru', state.metadata.counts.GURU);
       }
       try {
         const kerja = [];
-        if (!isSemuaSekolahDipilih()) {
+        if (!isFullScope()) {
           ['MURID', 'GURU'].forEach(cat => {
             kerja.push(callGAS({ action: 'queryStats', categories: [cat], conditions: scopeConditions(cat), groupBy: '' })
               .then(r => { const c = r && r.results && r.results[cat] && r.results[cat].count; if (c != null) ov(cat === 'MURID' ? 'ovMurid' : 'ovGuru', c); })
@@ -1523,15 +1643,17 @@
     function renderSenaraiPilihSekolah() {
       const q = (document.getElementById('sekolahCariInput').value || '').trim().toUpperCase();
       const senarai = state.metadata.schools || [];
+      const viewSemasa = loadViewGuruKhas();
       document.getElementById('sekolahKiraan').textContent =
         `${sekolahTempPilihan.size.toLocaleString('ms-MY')} daripada ${senarai.length.toLocaleString('ms-MY')} sekolah ditick` +
-        (sekolahTempPilihan.size === senarai.length && senarai.length ? ' — semua sekolah' : '');
+        (sekolahTempPilihan.size === senarai.length && senarai.length ? ' — semua sekolah' : '') +
+        (viewSemasa === 'ada' ? ' • view semasa: Ada Guru Pendidikan Khas' : viewSemasa === 'tiada' ? ' • view semasa: Tiada Guru Pendidikan Khas' : ' • view semasa: Semua Sekolah');
       const papar = senarai.filter(x => !q || x.kod.includes(q) || String(x.nama || '').toUpperCase().includes(q));
       document.getElementById('sekolahSenarai').innerHTML = papar.length ? papar.map(x => `
         <label style="display:flex;align-items:center;gap:12px;padding:12px 10px;border-bottom:1px solid #eef2f7;cursor:pointer;font-size:.95rem;">
           <input type="checkbox" data-pilih-sekolah="${escapeHtml(x.kod)}" ${sekolahTempPilihan.has(x.kod) ? 'checked' : ''} style="width:24px;height:24px;flex:0 0 auto;" />
           <span style="font-weight:800;color:#0d2a5c;white-space:nowrap;">${escapeHtml(x.kod)}</span>
-          <span>${escapeHtml(x.nama || 'Tiada Nama Sekolah')}</span>
+          <span>${escapeHtml(x.nama || 'Tiada Nama Sekolah')}${guruKhasStatus === 'siap' && guruKhasKodSet ? `<span style="display:block;font-size:.78rem;font-weight:700;color:${guruKhasKodSet.has(x.kod) ? '#15803d' : '#b45309'};">${guruKhasKodSet.has(x.kod) ? 'Ada Guru Pendidikan Khas' : 'Tiada Guru Pendidikan Khas'}</span>` : ''}</span>
         </label>`).join('')
         : '<div style="padding:16px;color:var(--text-muted);">Tiada sekolah sepadan carian.</div>';
       document.querySelectorAll('[data-pilih-sekolah]').forEach(cb => cb.addEventListener('change', () => {
@@ -1542,7 +1664,8 @@
     }
     function openPilihSekolah() {
       if (!(state.metadata.schools || []).length) { showToast('Senarai sekolah belum dimuatkan. Cuba sebentar lagi.', true); return; }
-      sekolahTempPilihan = new Set(selectedSchoolCodes());
+      sekolahTempPilihan = new Set(tickedSchoolCodes());
+      ensureGuruKhasData().then(() => renderSenaraiPilihSekolah());
       document.getElementById('sekolahCariInput').value = '';
       renderSenaraiPilihSekolah();
       document.getElementById('sekolahModal').classList.add('open');
@@ -1806,6 +1929,7 @@
           schools: res.schools || []
         };
         if (window.renderAdvPanel) setTimeout(window.renderAdvPanel, 0);
+        ensureGuruKhasData().then(() => { updateViewGuruKhasUI(); updateKpiSekolah(); refreshKpiCounts(); });
         refreshKpiCounts();
 
         // Pastikan pilihan kolum lalai tersedia bagi setiap kategori
@@ -2024,7 +2148,7 @@
       // Ambil kod pertama sekiranya pengguna menaip kod + nama
       const kod = raw.split(/\s+/)[0].toUpperCase();
       if (!isSemuaSekolahDipilih() && !selectedSchoolCodes().includes(kod)) {
-        showToast(`Sekolah ${kod} tidak ditick dalam Pilih Sekolah. Tick dahulu pada kad Sekolah.`, true);
+        showToast(`Sekolah ${kod} di luar skop semasa (tick Pilih Sekolah / view Guru Pendidikan Khas).`, true);
         return;
       }
       const seq = ++schoolRequestSeq;
