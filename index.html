@@ -1619,7 +1619,7 @@
       updateKpiSekolah();
       const jCol = (state.metadata.headers.AKP || []).find(h => String(h).toUpperCase().includes('JAWATAN'));
       const condAkp = [...scopeConditions('AKP')];
-      if (jCol) condAkp.push({ col: jCol, mode: 'in', values: ['PEMBANTU PENGURUSAN MURID (INTEGRASI)'] });
+      if (jCol) condAkp.push({ col: jCol, mode: 'contains', value: 'PEMBANTU PENGURUSAN MURID (INTEGRASI)' });
       if (isFullScope()) {
         ov('ovMurid', state.metadata.counts.MURID);
         ov('ovGuru', state.metadata.counts.GURU);
@@ -2279,7 +2279,7 @@
       // Lalai AKP: Jawatan PEMBANTU PENGURUSAN MURID (INTEGRASI) ditick siap.
       // Sekali bagi setiap sekolah; buang cip/Kosongkan tidak dipaksa semula.
       if (cat === 'AKP') {
-        const kodSekolah = (state.currentSchool && (state.currentSchool.kod || state.currentSchool.nama)) || '';
+        const kodSekolah = (state.currentSchool && (state.currentSchool.kodSekolah || state.currentSchool.kod || state.currentSchool.nama)) || '';
         if (ts._defaultAkpFor !== kodSekolah) {
           ts._defaultAkpFor = kodSekolah;
           const jIdx = headers.findIndex(h => String(h).toUpperCase().includes('JAWATAN'));
