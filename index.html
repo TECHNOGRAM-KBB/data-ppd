@@ -1617,7 +1617,7 @@
     async function refreshKpiCounts() {
       const ov = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = Number(val || 0).toLocaleString('ms-MY'); };
       updateKpiSekolah();
-      const jCol = (state.metadata.headers.AKP || []).find(h => String(h).toUpperCase().includes('JAWATAN'));
+      const jCol = (state.metadata.headers.AKP || []).find(h => String(h).toUpperCase().trim() === 'JAWATAN');
       const condAkp = [...scopeConditions('AKP')];
       if (jCol) condAkp.push({ col: jCol, mode: 'contains', value: 'PEMBANTU PENGURUSAN MURID (INTEGRASI)' });
       if (isFullScope()) {
@@ -2289,7 +2289,7 @@
         const kodSekolah = (state.currentSchool && (state.currentSchool.kodSekolah || state.currentSchool.kod || state.currentSchool.nama)) || '';
         if (ts._defaultAkpFor !== kodSekolah && headers.length && allRows.length) {
           ts._defaultAkpFor = kodSekolah;
-          const jIdx = headers.findIndex(h => String(h).toUpperCase().includes('JAWATAN'));
+          const jIdx = headers.findIndex(h => String(h).toUpperCase().trim() === 'JAWATAN');
           const nilaiLalai = 'PEMBANTU PENGURUSAN MURID (INTEGRASI)';
           if (jIdx >= 0 && allRows.some(r => String(r[jIdx] || '').trim().toUpperCase() === nilaiLalai)) {
             const nilaiSebenar = String(allRows.find(r => String(r[jIdx] || '').trim().toUpperCase() === nilaiLalai)[jIdx]).trim();
@@ -3144,7 +3144,7 @@
           list = { cat, headers: res.headers || [], rows: res.rows || [], count: res.count || 0, total: res.total || 0, truncated: !!res.truncated, sortIdx: -1, asc: true, filters: {}, page: 1, pageSize: (list && list.pageSize) || 100 };
           // Lalai senarai AKP semua sekolah: Jawatan Integrasi ditick siap
           if (cat === 'AKP') {
-            const jIdx = list.headers.findIndex(h => String(h).toUpperCase().includes('JAWATAN'));
+            const jIdx = list.headers.findIndex(h => String(h).toUpperCase().trim() === 'JAWATAN');
             const nilaiLalai = 'PEMBANTU PENGURUSAN MURID (INTEGRASI)';
             if (jIdx >= 0) {
               const jumpa = list.rows.find(r => String(r[jIdx] || '').trim().toUpperCase() === nilaiLalai);

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dashboard-sekolah-v21-baiki-akp-integrasi-2';
+const CACHE_NAME = 'dashboard-sekolah-v22-kolum-jawatan-tepat';
 const APP_SHELL = [
   './',
   './index.html',
