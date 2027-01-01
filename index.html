@@ -1162,7 +1162,7 @@
             <div class="kpi-meta" id="kpiGuruMeta">L: 0 • P: 0</div>
           </div>
           <div class="card-3d card-3d-interactive kpi-card kpi-akp">
-            <div class="kpi-label">Jumlah AKP</div>
+            <div class="kpi-label">AKP (Integrasi)</div>
             <div class="kpi-value" id="kpiAkp">0</div>
             <div class="kpi-meta" id="kpiAkpMeta">L: 0 • P: 0</div>
           </div>
@@ -2238,11 +2238,13 @@
 
       document.getElementById('kpiMurid').textContent = mRows.length.toLocaleString();
       document.getElementById('kpiGuru').textContent = gRows.length.toLocaleString();
-      document.getElementById('kpiAkp').textContent = aRows.length.toLocaleString();
+      const aJIdx = (s.data.AKP?.headers || []).findIndex(h => String(h).toUpperCase().trim() === 'JAWATAN');
+      const aRowsIntegrasi = aJIdx >= 0 ? aRows.filter(r => String(r[aJIdx] || '').trim().toUpperCase() === 'PEMBANTU PENGURUSAN MURID (INTEGRASI)') : aRows;
+      document.getElementById('kpiAkp').textContent = aRowsIntegrasi.length.toLocaleString();
 
       const mGen = countGender(s.data.MURID?.headers || [], mRows);
       const gGen = countGender(s.data.GURU?.headers || [], gRows);
-      const aGen = countGender(s.data.AKP?.headers || [], aRows);
+      const aGen = countGender(s.data.AKP?.headers || [], aRowsIntegrasi);
 
       document.getElementById('kpiMuridMeta').textContent = mGen.found ? `Lelaki: ${mGen.L} • Perempuan: ${mGen.P}` : 'Rekod Murid Aktif';
       document.getElementById('kpiGuruMeta').textContent = gGen.found ? `Lelaki: ${gGen.L} • Perempuan: ${gGen.P}` : 'Rekod Guru Aktif';
@@ -2254,7 +2256,7 @@
 
       document.getElementById('chipMurid').textContent = mRows.length;
       document.getElementById('chipGuru').textContent = gRows.length;
-      document.getElementById('chipAkp').textContent = aRows.length;
+      document.getElementById('chipAkp').textContent = aRowsIntegrasi.length;
 
       renderTables();
     }
